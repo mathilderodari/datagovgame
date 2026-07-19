@@ -3,988 +3,1116 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Postal Panic — Le jeu de la gouvernance des données</title>
+<title>Potion Panic — l'Échoppe de l'Alchimiste</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
 <style>
 :root{
-  --surface:#fff8f8; --surface-dim:#e1d8d9; --surface-container:#f5eced;
-  --surface-container-low:#fbf1f2; --surface-container-high:#efe6e7; --surface-container-highest:#e9e0e1;
-  --on-surface:#1e1b1c; --on-surface-variant:#544433;
-  --outline:#877461; --outline-variant:#dac2ad;
-  --primary:#885200; --on-primary:#ffffff; --primary-container:#ff9d00; --on-primary-container:#663c00;
-  --primary-fixed:#ffdcbb;
-  --secondary:#0040e0; --secondary-container:#2e5bff; --secondary-fixed:#dde1ff;
-  --tertiary-container:#c6b600; --tertiary-fixed:#f9e500; --on-tertiary-fixed:#1f1c00;
-  --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#93000a;
-  --inverse-surface:#342f30;
-  --ok:#1e7d32; --ok-container:#d7f5d9;
+  --bg:#241b3a; --bg-deep:#1a1230; --panel:#332553; --panel-hi:#413066;
+  --parch:#f7ecd7; --parch-dim:#e9d9b8; --parch-deep:#d9c495;
+  --ink:#2c2138; --ink-soft:#5d4e73;
+  --gold:#f2b418; --gold-deep:#b57e00;
+  --purple:#8b5cf6; --purple-deep:#5b34c4;
+  --emerald:#2fbf71; --emerald-deep:#1d8a4e;
+  --red:#e5484d; --red-deep:#a51e26;
+  --blue:#5b8bf7; --orange:#f28b18;
+  --wood:#6e4527; --wood-hi:#8a5a34;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
 body{
   font-family:'Rubik','Trebuchet MS',system-ui,sans-serif;
-  background:radial-gradient(circle at 50% 20%, #ffe9cf 0%, var(--surface-dim) 70%);
-  color:var(--on-surface); overflow:hidden; user-select:none; -webkit-user-select:none;
+  background:radial-gradient(circle at 50% 0%, #3b2a63 0%, var(--bg-deep) 75%);
+  color:var(--parch); overflow:hidden; user-select:none; -webkit-user-select:none;
   display:flex; justify-content:center; align-items:center;
 }
 .mono{font-family:'Space Grotesk',monospace;}
 #phone{
   width:min(430px,100vw); height:min(930px,100dvh);
-  background:var(--surface); position:relative; overflow:hidden;
-  display:flex; flex-direction:column;
-  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  background:linear-gradient(180deg, #2e2150 0%, var(--bg) 40%, #1e1638 100%);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
 }
-@media(min-width:460px){ #phone{border-radius:2rem; border:6px solid var(--inverse-surface);} }
+@media(min-width:460px){ #phone{border-radius:2rem; border:6px solid #0f0a20;} }
 
-/* ---------- header ---------- */
+/* ───── header ───── */
 header{
   flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
-  padding:10px 14px; background:var(--surface-container-low);
-  border-bottom:4px solid var(--outline-variant); box-shadow:0 4px 0 0 rgba(135,116,97,.35); z-index:20;
+  padding:10px 14px; background:linear-gradient(180deg,var(--wood-hi),var(--wood));
+  border-bottom:4px solid #4a2c15; box-shadow:0 4px 0 rgba(0,0,0,.35); z-index:20;
 }
-header .brand{display:flex; align-items:center; gap:10px;}
-header .avatar{
-  width:42px;height:42px;border-radius:50%;border:3px solid var(--primary);
-  background:var(--secondary-fixed); display:flex;align-items:center;justify-content:center;font-size:24px;
-}
-header h1{font-size:19px;font-weight:900;color:var(--primary);line-height:1.02;letter-spacing:-.02em;}
-header h1 small{display:block;font-size:9.5px;font-weight:700;color:var(--on-surface-variant);letter-spacing:.02em;}
-.chips{display:flex;gap:8px;}
+header .brand{display:flex;align-items:center;gap:9px;}
+header .avatar{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:22px;}
+header h1{font-size:18px;font-weight:900;color:var(--parch);line-height:1.02;letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.4);}
+header h1 small{display:block;font-size:9px;font-weight:700;color:var(--parch-dim);opacity:.9;}
 .chip{
   display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;
   font-weight:900;font-size:14px;font-family:'Space Grotesk',monospace;
-  box-shadow:0 3px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);
+  box-shadow:0 3px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35);
 }
-.chip.coins{background:var(--tertiary-fixed);color:var(--on-tertiary-fixed);}
-.chip.lvl{background:var(--primary-container);color:var(--on-primary-container);}
+.chip.gold{background:var(--gold);color:#4a3000;}
+.chip.day{background:var(--purple);color:#fff;}
+.chips{display:flex;gap:8px;}
 
-/* ---------- screens ---------- */
-.screen{position:absolute;inset:0;top:66px;display:none;flex-direction:column;overflow:hidden;}
+/* ───── screens ───── */
+.screen{position:absolute;inset:0;top:64px;display:none;flex-direction:column;overflow:hidden;}
 .screen.active{display:flex;}
-.scroll{overflow-y:auto;flex:1;padding:20px 18px 30px;}
+.scroll{overflow-y:auto;flex:1;padding:18px 18px 30px;}
 
 /* juicy buttons */
 .btn{
-  border:none;cursor:pointer;border-radius:1rem;font-family:inherit;font-weight:900;
-  color:#fff;background:var(--primary-container);
-  box-shadow:0 5px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);
+  border:none;cursor:pointer;border-radius:1rem;font-family:inherit;font-weight:900;color:#fff;
+  background-color:var(--purple);
+  box-shadow:0 5px 0 var(--purple-deep), inset 0 2px 0 rgba(255,255,255,.35);
   transition:transform .12s cubic-bezier(.175,.885,.32,1.275), box-shadow .12s, filter .12s;
-  background-image:linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 55%);
+  background-image:linear-gradient(135deg, rgba(255,255,255,.25) 0%, rgba(255,255,255,0) 55%);
 }
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);}
-.btn:disabled{filter:grayscale(.8) opacity(.55);pointer-events:none;}
-.btn.big{width:100%;padding:16px;font-size:19px;letter-spacing:.01em;}
-.btn.blue{background-color:var(--secondary-container);}
-.btn.red{background-color:var(--error);}
-.btn.green{background-color:var(--ok);}
-.btn.yellow{background-color:var(--tertiary-container);color:var(--on-tertiary-fixed);}
-.btn.brown{background-color:var(--primary);}
-.btn.ghost{background:var(--surface-container-high);color:var(--on-surface-variant);box-shadow:0 3px 0 0 rgba(0,0,0,.15), inset 0 2px 0 0 rgba(255,255,255,.5);}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--purple-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn:disabled{filter:grayscale(.8) opacity(.5);pointer-events:none;}
+.btn.big{width:100%;padding:15px;font-size:18px;}
+.btn.gold{background-color:var(--gold);color:#4a3000;box-shadow:0 5px 0 var(--gold-deep), inset 0 2px 0 rgba(255,255,255,.45);}
+.btn.gold:active{box-shadow:0 1px 0 var(--gold-deep), inset 0 2px 0 rgba(255,255,255,.45);}
+.btn.green{background-color:var(--emerald);box-shadow:0 5px 0 var(--emerald-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.green:active{box-shadow:0 1px 0 var(--emerald-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.red{background-color:var(--red);box-shadow:0 5px 0 var(--red-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.red:active{box-shadow:0 1px 0 var(--red-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.ghost{background:var(--panel-hi);color:var(--parch-dim);box-shadow:0 4px 0 #241a40, inset 0 2px 0 rgba(255,255,255,.15);}
+.btn.ghost:active{box-shadow:0 1px 0 #241a40, inset 0 2px 0 rgba(255,255,255,.15);}
 
-/* ---------- home ---------- */
-.hero{text-align:center;padding:26px 10px 10px;}
-.hero .logo{font-size:64px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));}
-.hero h2{font-size:34px;font-weight:900;color:var(--primary);letter-spacing:-.02em;margin-top:8px;}
-.hero p.tag{font-size:15px;font-weight:700;color:var(--on-surface-variant);margin-top:6px;}
+/* parchment cards */
 .card{
-  background:#fff;border:3px solid var(--outline-variant);border-radius:1.5rem;
-  padding:16px;margin-top:14px;box-shadow:0 6px 0 0 rgba(135,116,97,.15);
+  background:var(--parch);color:var(--ink);border-radius:1.3rem;padding:15px 16px;margin-top:12px;
+  border:3px solid var(--parch-deep);box-shadow:0 6px 0 rgba(0,0,0,.3);
 }
-.card h3{font-size:15px;font-weight:900;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;}
-.card p, .card li{font-size:14.5px;line-height:1.45;font-weight:500;}
-.card ul{padding-left:18px;display:flex;flex-direction:column;gap:5px;}
+.card h3{font-size:14px;font-weight:900;color:var(--purple-deep);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.card p{font-size:14.5px;line-height:1.45;font-weight:600;}
 
-/* level select rows */
-.lvlrow{
-  display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--outline-variant);
-  border-radius:1.25rem;padding:12px 14px;margin-top:10px;box-shadow:0 5px 0 0 rgba(135,116,97,.15);
+/* ───── hero screens ───── */
+.hero{text-align:center;padding:22px 8px 6px;}
+.hero .logo{font-size:70px;line-height:1;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35));}
+.hero h2{font-size:32px;font-weight:900;letter-spacing:-.02em;margin-top:8px;text-shadow:0 3px 0 rgba(0,0,0,.4);}
+.hero p.tag{font-size:14.5px;font-weight:700;color:var(--parch-dim);margin-top:8px;line-height:1.45;}
+.daychips{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.daychip{
+  width:48px;height:48px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--panel-hi);border:2.5px solid #4d3a7a;font-size:19px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.3);
 }
-.lvlrow .num{
-  flex:0 0 44px;height:44px;border-radius:999px;background:var(--primary-container);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.5), 0 3px 0 rgba(0,0,0,.2);
-}
-.lvlrow.locked{filter:grayscale(1);opacity:.55;}
-.lvlrow .info{flex:1;}
-.lvlrow .info b{font-size:15px;}
-.lvlrow .info span{display:block;font-size:12px;color:var(--on-surface-variant);font-weight:600;}
-.lvlrow .stars{font-size:13px;}
+.daychip span{font-size:9px;font-weight:800;color:var(--parch-dim);font-family:'Space Grotesk',monospace;}
+.daychip.locked{filter:grayscale(1) opacity(.4);pointer-events:none;}
+.daychip.done{border-color:var(--emerald);}
 
-/* ---------- gameplay ---------- */
-#hud{
-  flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;
-}
-#hud .pill{
-  font-family:'Space Grotesk',monospace;font-weight:700;font-size:12.5px;
-  background:var(--surface-container-high);border:2px solid var(--outline-variant);
-  border-radius:999px;padding:4px 11px;color:var(--on-surface-variant);
-}
-#patienceWrap{flex:1;height:14px;background:var(--surface-container-highest);border-radius:999px;border:2px solid var(--outline-variant);overflow:hidden;}
-#patienceBar{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff9d00,#f9e500);transition:width .25s linear;}
-#patienceBar.low{background:linear-gradient(90deg,#ba1a1a,#ff9d00);}
+/* ───── game HUD ───── */
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px 2px;}
+#hud .pill{font-family:'Space Grotesk',monospace;font-weight:700;font-size:12px;background:var(--panel);border:2px solid #4d3a7a;border-radius:999px;padding:4px 11px;color:var(--parch-dim);}
+#hud .grow{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--gold);}
 
-#stage{flex:1;display:flex;flex-direction:column;padding:2px 16px 10px;overflow:hidden;position:relative;}
-#customerRow{display:flex;align-items:flex-start;gap:10px;margin-top:2px;min-height:64px;}
-#customerFace{
-  flex:0 0 56px;height:56px;border-radius:50%;background:var(--secondary-fixed);
-  border:3px solid var(--outline);display:flex;align-items:center;justify-content:center;font-size:32px;
-  animation:softBounce 3s ease-in-out infinite;
+/* ───── customers ───── */
+#customers{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px 12px 2px;min-height:118px;}
+.cust{
+  background:var(--panel);border:2.5px solid #4d3a7a;border-radius:16px;padding:6px 6px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:pointer;
+  transition:transform .15s, opacity .3s, border-color .2s;
 }
-@keyframes softBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#bubble{
-  flex:1;background:#fff;border:3px solid var(--outline);border-radius:1rem;border-bottom-left-radius:4px;
-  padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.35;box-shadow:0 4px 0 rgba(0,0,0,.08);
+.cust.empty{opacity:.25;pointer-events:none;border-style:dashed;}
+.cust .face{font-size:30px;line-height:1;animation:bob 2.6s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cust .order{
+  background:var(--parch);color:var(--ink);border-radius:9px;padding:3px 6px;font-size:10px;font-weight:800;
+  line-height:1.25;text-align:center;min-height:26px;display:flex;align-items:center;justify-content:center;width:100%;
+}
+.cust .order .rec{display:block;font-size:11px;letter-spacing:1px;}
+.cust .hearts{font-size:10px;letter-spacing:1px;min-height:12px;}
+.cust.urgent{border-color:var(--red);animation:pulseb .7s infinite;}
+@keyframes pulseb{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 6px rgba(229,72,77,0)}}
+.cust.servable{border-color:var(--gold);}
+.cust .react{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;background:rgba(26,18,48,.75);border-radius:14px;opacity:0;pointer-events:none;transition:opacity .15s;}
+.cust .react.show{opacity:1;}
+
+/* ───── shelf ───── */
+#shelfWrap{flex:0 0 auto;padding:6px 12px 0;}
+#shelfHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--parch-dim);padding:0 4px 4px;}
+#shelfHead .cert{color:var(--emerald);display:none;}
+#shelf{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+  background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-radius:16px;padding:8px;
+  border:3px solid #4a2c15;box-shadow:inset 0 4px 8px rgba(0,0,0,.35);min-height:172px;align-content:start;
+}
+.ing{
+  background:var(--parch);border-radius:11px;padding:5px 3px 3px;text-align:center;cursor:pointer;position:relative;
+  border:2.5px solid var(--parch-deep);transition:transform .12s;height:78px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.ing:active{transform:scale(.93);}
+.ing .em{font-size:26px;line-height:1.15;transition:filter .5s, transform .5s;}
+.ing .tag{
+  font-size:8px;font-weight:800;color:var(--ink);background:#fff;border:1.5px solid var(--parch-deep);
+  border-radius:6px;padding:1px 2px;line-height:1.15;min-height:14px;
+}
+.ing .fbar{height:4px;border-radius:99px;background:#0002;overflow:hidden;margin-top:2px;}
+.ing .fbar i{display:block;height:100%;background:var(--emerald);border-radius:99px;transition:width .4s linear;}
+.ing.wilt .em{filter:grayscale(.65) brightness(.85);transform:rotate(-8deg) scale(.92);}
+.ing.wilt .fbar i{background:var(--orange);}
+.ing.rot .em{filter:sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.6);transform:rotate(-14deg) scale(.85);}
+.ing.rot{background:#cfd8b4;border-color:#8a9455;animation:wig 1.4s ease-in-out infinite;}
+.ing.rot .fbar i{background:#6b7a2c;}
+@keyframes wig{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.ing .flies{position:absolute;top:-4px;right:0;font-size:11px;display:none;animation:bob 1s infinite;}
+.ing.rot .flies{display:block;}
+.ing .warn{position:absolute;top:-5px;left:-4px;font-size:12px;display:none;filter:drop-shadow(0 1px 0 #0006);}
+.ing.mismatch .warn{display:block;}
+.ing.unlabeled .tag{background:#c9c2d6;color:#584d70;border-color:#a79ec2;}
+.ing .x{
+  position:absolute;bottom:-6px;right:-6px;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;
+  font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
 }
 
-/* envelope */
-#envelope{
-  margin-top:10px;background:linear-gradient(180deg,#fffdf5,#fdf3e0);
-  border:3px solid var(--outline);border-radius:1.1rem;padding:12px 14px 10px;position:relative;
-  box-shadow:0 8px 0 rgba(135,116,97,.2);
-  transition:transform .3s, opacity .3s;
+/* ───── cauldron zone ───── */
+#decor{flex:1;display:flex;align-items:center;justify-content:center;gap:30px;font-size:34px;opacity:.22;pointer-events:none;min-height:0;overflow:hidden;}
+#brewZone{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;gap:6px;
+  margin:4px 12px 0;padding:12px 10px;
+  background:linear-gradient(180deg,var(--panel),#281d4c);border:3px solid #4d3a7a;border-radius:18px;
+  box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.08);
 }
-#envelope.out-good{transform:translateX(120%) rotate(8deg);opacity:0;}
-#envelope.out-bad{transform:translateY(60%) rotate(-6deg) scale(.8);opacity:0;}
-#envelope.shake{animation:shake .4s;}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#envelope::before{content:"✉️";position:absolute;top:8px;right:12px;font-size:22px;opacity:.85;}
-#envStampZone{position:absolute;top:6px;right:44px;display:flex;gap:4px;}
-.envtag{
-  font-family:'Space Grotesk',monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;
-  border:2px solid;
+#cauldronBox{display:flex;flex-direction:column;align-items:center;gap:4px;}
+#slots{display:flex;gap:6px;}
+.cslot{
+  width:54px;height:54px;border-radius:13px;background:var(--bg-deep);border:2.5px dashed #5a4590;
+  display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;
 }
-.envtag.fresh{background:var(--ok-container);color:var(--ok);border-color:var(--ok);}
-.envtag.stale{background:var(--error-container);color:var(--on-error-container);border-color:var(--error);}
-.envtag.fixed{background:var(--secondary-fixed);color:var(--secondary);border-color:var(--secondary);}
-#envelope .fieldlbl{font-family:'Space Grotesk',monospace;font-size:9.5px;font-weight:700;color:var(--outline);text-transform:uppercase;letter-spacing:.06em;}
-#envelope .fieldval{font-size:15.5px;font-weight:700;line-height:1.25;min-height:20px;}
-#envelope .fieldval.missing{color:var(--error);font-weight:900;}
-#envelope .fieldval.corrected{color:var(--ok);}
-#envelope .fieldval.suspect{color:#a05a00;text-decoration:underline wavy var(--error) 1.5px;text-underline-offset:3px;}
-.envrow{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:6px;}
+.cslot.filled{border-style:solid;border-color:var(--gold);background:var(--panel-hi);}
+#cauldronEmoji{font-size:52px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));}
+#cauldronEmoji.bubble{animation:bub .5s;}
+@keyframes bub{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
+#btnBrew{padding:11px 16px;font-size:14px;border-radius:.9rem;}
+#handBox{display:flex;flex-direction:column;align-items:center;gap:5px;}
+#handLbl{font-size:9.5px;font-weight:800;color:var(--parch-dim);text-transform:uppercase;letter-spacing:.05em;}
+#hand{
+  width:74px;height:86px;border-radius:14px;background:var(--bg-deep);border:2.5px dashed #5a4590;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;cursor:pointer;
+}
+#hand.has{border-style:solid;box-shadow:0 0 14px 2px var(--pglow,transparent);}
+#hand .pot{font-size:30px;line-height:1;}
+#hand .pn{font-size:8.5px;text-align:center;line-height:1.15;padding:0 2px;}
+#btnTrashHand{font-size:10px;padding:5px 9px;border-radius:.7rem;display:none;}
+#hint{
+  flex:0 0 auto;text-align:center;font-size:11px;font-weight:800;color:var(--gold);padding:2px 10px 8px;min-height:22px;
+  animation:pulseFlash 1.6s infinite;
+}
+@keyframes pulseFlash{0%,100%{opacity:1}50%{opacity:.55}}
 
-/* controls (level 3+) */
-#controls{display:none;gap:8px;margin-top:10px;}
-#controls.on{display:flex;}
-#controls .btn{flex:1;padding:9px 4px;font-size:11.5px;border-radius:.9rem;line-height:1.15;}
-#controls .btn small{display:block;font-weight:700;font-size:9px;opacity:.85;}
-
-/* décor bureau de poste */
-#decor{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;font-size:56px;opacity:.14;pointer-events:none;min-height:0;overflow:hidden;}
-/* bins */
-#bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:10px;}
-.bin{padding:13px 6px;font-size:16px;border-radius:1.1rem;}
-.bin small{display:block;font-family:'Space Grotesk',monospace;font-size:10.5px;font-weight:700;opacity:.85;margin-top:1px;}
-#actionRow{display:flex;gap:10px;margin-top:10px;}
-#actionRow .btn{flex:1;padding:12px 6px;font-size:14px;}
-
-/* toast + overlay feedback */
+/* ───── fx ───── */
+#stagefx{position:absolute;inset:0;pointer-events:none;z-index:45;}
+.floaty{
+  position:absolute;font-weight:900;font-size:16px;font-family:'Space Grotesk',monospace;
+  animation:rise 1s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.5);z-index:46;
+}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-52px);opacity:0}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:44;transition:opacity .1s;}
+.shake{animation:shakeS .45s;}
+@keyframes shakeS{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+#boom{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font-size:90px;z-index:47;pointer-events:none;}
+#boom.go{animation:boomA .6s;}
+@keyframes boomA{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}60%{transform:translate(-50%,-50%) scale(1.4)}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
 #toast{
-  position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.7);opacity:0;
-  background:var(--inverse-surface);color:#fff;padding:14px 20px;border-radius:1.2rem;
-  font-weight:900;font-size:15.5px;text-align:center;max-width:86%;z-index:40;pointer-events:none;
-  transition:all .22s cubic-bezier(.175,.885,.32,1.275);line-height:1.35;
-  box-shadow:0 8px 24px rgba(0,0,0,.3);
+  position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.7);opacity:0;
+  background:#120c26;color:#fff;padding:12px 18px;border-radius:1.1rem;border:2.5px solid var(--purple);
+  font-weight:900;font-size:14px;text-align:center;max-width:84%;z-index:50;pointer-events:none;
+  transition:all .22s cubic-bezier(.175,.885,.32,1.275);line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.5);
 }
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
-#toast.good{background:var(--ok);}
-#toast.bad{background:var(--error);}
+#toast.good{border-color:var(--emerald);} #toast.bad{border-color:var(--red);}
 
-/* modal (référentiel, tickets, leçons) */
-.modal{
-  position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
-  background:rgba(30,27,28,.45);
-}
+/* ───── modals ───── */
+.modal{position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(15,10,32,.62);}
 .modal.open{display:flex;}
 .sheet{
-  width:100%;max-height:88%;background:var(--surface);border-radius:2rem 2rem 0 0;
-  border-top:5px solid var(--primary-container);padding:18px 18px 24px;overflow-y:auto;
+  width:100%;max-height:90%;background:var(--parch);color:var(--ink);border-radius:1.6rem 1.6rem 0 0;
+  border-top:5px solid var(--gold);padding:16px 16px 22px;overflow-y:auto;
   animation:slideUp .28s cubic-bezier(.175,.885,.32,1.275);
 }
 @keyframes slideUp{from{transform:translateY(60%)}to{transform:translateY(0)}}
-.sheet h3{font-size:20px;font-weight:900;color:var(--primary);margin-bottom:4px;}
-.sheet p.sub{font-size:13px;color:var(--on-surface-variant);font-weight:600;margin-bottom:12px;}
-.refrow{
-  display:flex;justify-content:space-between;gap:8px;background:#fff;border:2.5px solid var(--outline-variant);
-  border-radius:1rem;padding:9px 12px;margin-top:8px;font-size:13.5px;
-}
-.refrow b{font-weight:900;}
-.refrow .addr{text-align:right;font-weight:600;color:var(--on-surface-variant);font-size:12.5px;line-height:1.35;}
-.refrow.hl{border-color:var(--secondary);background:var(--secondary-fixed);}
-.refrow .moved{display:block;color:var(--error);font-size:11px;font-weight:800;}
+.sheet h3{font-size:19px;font-weight:900;color:var(--purple-deep);margin-bottom:3px;}
+.sheet p.sub{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:10px;line-height:1.4;}
 
-/* role cards in ticket modal */
+/* inspection */
+.insrow{
+  display:flex;align-items:center;gap:9px;background:#fff;border:2.5px solid var(--parch-deep);
+  border-radius:13px;padding:8px 10px;margin-top:8px;
+}
+.insrow .em{font-size:30px;position:relative;}
+.insrow .em .fl{position:absolute;top:-6px;right:-8px;font-size:12px;}
+.insrow .nm{flex:1;}
+.insrow .nm b{font-size:13px;display:block;}
+.insrow .nm span{font-size:10.5px;color:var(--ink-soft);font-weight:700;}
+.insrow .tg{display:flex;gap:6px;}
+.insbtn{
+  width:42px;height:42px;border-radius:12px;border:none;font-size:18px;cursor:pointer;font-weight:900;
+  background:#e8e2f2;color:#8a80a5;box-shadow:0 3px 0 #b9aed2;transition:transform .1s;
+}
+.insbtn:active{transform:translateY(2px);}
+.insrow.acc{border-color:var(--emerald);background:#eafbf1;}
+.insrow.acc .insbtn.ok{background:var(--emerald);color:#fff;box-shadow:0 3px 0 var(--emerald-deep);}
+.insrow.ref{border-color:var(--red);background:#fdeceb;opacity:.85;}
+.insrow.ref .insbtn.no{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-deep);}
+.insrow.ref .em{filter:grayscale(1);}
+
+/* tickets */
+.tbox{
+  background:#fff6da;border:3px dashed var(--gold-deep);border-radius:14px;padding:11px 13px;
+  font-size:13.5px;font-weight:800;line-height:1.4;color:#6b4a00;
+}
+#ticketRoles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px;}
 .rolecard{
-  display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--outline-variant);
-  border-radius:1.1rem;padding:11px 12px;margin-top:9px;cursor:pointer;
-  box-shadow:0 4px 0 rgba(135,116,97,.15);transition:transform .1s;
+  background:#fff;border:3px solid var(--parch-deep);border-radius:13px;padding:10px 8px;text-align:center;cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .1s;
 }
-.rolecard:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(135,116,97,.15);}
-.rolecard .ric{flex:0 0 40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:21px;background:var(--primary-fixed);}
-.rolecard b{font-size:14.5px;display:block;}
-.rolecard span{font-size:11.5px;color:var(--on-surface-variant);font-weight:600;line-height:1.3;display:block;}
-.rolecard.wrong{border-color:var(--error);background:var(--error-container);animation:shake .4s;}
-.ticketbox{
-  background:var(--error-container);border:3px dashed var(--error);border-radius:1.1rem;
-  padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4;color:var(--on-error-container);
+.rolecard:active{transform:translateY(3px);}
+.rolecard .ric{font-size:26px;}
+.rolecard b{font-size:12px;display:block;margin-top:2px;line-height:1.15;}
+.rolecard span{font-size:9.5px;color:var(--ink-soft);font-weight:700;line-height:1.25;display:block;margin-top:2px;}
+.rolecard.wrong{border-color:var(--red);background:#fdeceb;animation:shakeS .4s;}
+#ticketFb{margin-top:9px;font-size:12px;font-weight:800;min-height:16px;color:var(--red-deep);line-height:1.35;}
+
+/* codex */
+.recrow{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--parch-deep);border-radius:13px;padding:9px 12px;margin-top:8px;}
+.recrow .pi{font-size:26px;}
+.recrow b{font-size:13.5px;display:block;}
+.recrow .formula{margin-left:auto;font-size:19px;letter-spacing:2px;}
+
+/* ───── day end / shop ───── */
+.scores{display:flex;gap:9px;margin-top:12px;}
+.sc{flex:1;background:var(--parch);color:var(--ink);border-radius:14px;padding:10px 4px;text-align:center;border:3px solid var(--parch-deep);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+.sc .n{font-family:'Space Grotesk',monospace;font-size:24px;font-weight:700;}
+.sc .l{font-size:10px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;}
+.sc.g .n{color:var(--emerald-deep);} .sc.b .n{color:var(--red);} .sc.o .n{color:var(--gold-deep);}
+.lessonline{
+  margin-top:14px;background:var(--panel);border:2.5px solid var(--purple);border-radius:14px;padding:12px 14px;
+  font-size:14.5px;font-weight:800;text-align:center;line-height:1.4;
 }
-
-/* end-of-level screen */
-.bigscore{display:flex;gap:10px;margin-top:14px;}
-.scorebox{
-  flex:1;background:#fff;border:3px solid var(--outline-variant);border-radius:1.2rem;padding:12px 6px;text-align:center;
-  box-shadow:0 5px 0 rgba(135,116,97,.15);
+.shopcard{
+  margin-top:12px;background:var(--parch);color:var(--ink);border-radius:1.3rem;padding:14px;border:3px solid var(--gold);
+  box-shadow:0 6px 0 rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;
 }
-.scorebox .n{font-family:'Space Grotesk',monospace;font-size:26px;font-weight:700;}
-.scorebox .l{font-size:11px;font-weight:800;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.04em;}
-.scorebox.good .n{color:var(--ok);} .scorebox.bad .n{color:var(--error);} .scorebox.mid .n{color:var(--primary);}
-.lesson{background:var(--secondary-fixed);border:3px solid var(--secondary);border-radius:1.3rem;padding:14px 16px;margin-top:14px;}
-.lesson h4{color:var(--secondary);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;font-weight:900;}
-.lesson p{font-size:14px;line-height:1.45;font-weight:600;}
-.bridge{background:var(--primary-fixed);border:3px solid var(--primary);border-radius:1.3rem;padding:14px 16px;margin-top:10px;}
-.bridge h4{color:var(--primary);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;font-weight:900;}
-.bridge p, .bridge li{font-size:13.5px;line-height:1.45;font-weight:600;}
-.bridge ul{padding-left:18px;}
-.stars-big{text-align:center;font-size:40px;margin-top:8px;letter-spacing:6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15));}
+.shopcard .si{font-size:42px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2));}
+.shopcard b{font-size:15px;display:block;}
+.shopcard p{font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.35;margin-top:2px;}
+.shopcard .price{font-family:'Space Grotesk',monospace;font-weight:700;font-size:13px;color:var(--gold-deep);margin-top:3px;}
 
-/* recap table */
-table.map{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:12.5px;}
-table.map td{background:#fff;border:2px solid var(--outline-variant);padding:8px 9px;font-weight:600;vertical-align:top;line-height:1.35;}
-table.map td:first-child{border-radius:.8rem 0 0 .8rem;border-right:none;font-weight:800;width:46%;}
-table.map td:last-child{border-radius:0 .8rem .8rem 0;color:var(--on-surface-variant);}
-table.map tr.hd td{background:var(--primary-container);color:#fff;font-weight:900;border-color:var(--primary-container);}
+/* ───── golem ───── */
+#golemStage{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 16px;gap:8px;overflow:hidden;}
+#golemTitle{font-size:15px;font-weight:900;text-align:center;min-height:40px;line-height:1.35;padding:0 6px;}
+#golemBody{font-size:76px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4));transition:filter .6s, transform .3s;}
+#golemBody.sick{filter:sepia(1) hue-rotate(60deg) saturate(3) brightness(.7) drop-shadow(0 6px 0 rgba(0,0,0,.4));animation:wig 1s infinite;}
+#golemShelf{display:flex;gap:6px;min-height:60px;}
+#golemShelf .gi{width:48px;height:56px;border-radius:10px;background:var(--parch);border:2.5px solid var(--parch-deep);display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;}
+#golemShelf .gi.dirty{background:#cfd8b4;border-color:#8a9455;}
+#golemShelf .gi.dirty::after{content:"🪰";position:absolute;top:-7px;right:-5px;font-size:11px;}
+#golemShelf .gi.clean{border-color:var(--emerald);box-shadow:0 0 8px rgba(47,191,113,.5);}
+#golemOut{display:flex;gap:7px;min-height:44px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.gpot{width:36px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--panel);border:2.5px solid #5a4590;animation:popIn .3s;}
+.gpot.bad{border-color:var(--red);background:#3d1e2e;}
+.gpot.good{border-color:var(--emerald);background:#16382b;}
+@keyframes popIn{from{transform:scale(.3)}to{transform:scale(1)}}
+#satWrap{width:88%;height:16px;background:var(--panel);border-radius:99px;border:2px solid #4d3a7a;overflow:hidden;}
+#satBar{height:100%;width:50%;border-radius:99px;background:var(--emerald);transition:width .5s, background .5s;}
+#golemStamp{
+  font-size:20px;font-weight:900;text-align:center;line-height:1.3;padding:10px 14px;border-radius:14px;margin-top:2px;
+  transform:scale(0);transition:transform .3s cubic-bezier(.175,.885,.32,1.275);
+}
+#golemStamp.show{transform:scale(1) rotate(-2deg);}
+#golemStamp.bad{background:var(--red);box-shadow:0 5px 0 var(--red-deep);}
+#golemStamp.good{background:var(--emerald);box-shadow:0 5px 0 var(--emerald-deep);}
+#golemCta{width:88%;}
 
-/* utility bar in game (référentiel button etc.) */
-#toolbar{display:flex;gap:8px;margin-top:8px;}
-#toolbar .btn{flex:1;padding:9px;font-size:12.5px;border-radius:.9rem;}
-#toolbar .btn .ic{font-size:15px;margin-right:4px;}
-
-/* particles */
-#particles{position:absolute;inset:0;pointer-events:none;z-index:100;overflow:hidden;}
-.pt{position:absolute;width:10px;height:10px;border-radius:50%;opacity:.8;}
-
-/* confetti final */
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
-.confetto{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards;}
+/* final */
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+.pillar{background:var(--parch);color:var(--ink);border-radius:14px;padding:11px 9px;text-align:center;border:3px solid var(--parch-deep);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+.pillar .pi{font-size:28px;}
+.pillar b{font-size:12px;display:block;margin-top:3px;}
+.pillar span{font-size:10.5px;color:var(--ink-soft);font-weight:700;line-height:1.3;display:block;margin-top:2px;}
+.shitin{
+  margin-top:14px;text-align:center;background:#120c26;border:3px solid var(--red);border-radius:16px;padding:14px;
+}
+.shitin .l1{font-size:22px;font-weight:900;letter-spacing:.02em;}
+.shitin .l2{font-size:13px;font-weight:800;color:var(--parch-dim);margin-top:5px;line-height:1.4;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetto{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards;z-index:80;pointer-events:none;}
 </style>
 </head>
 <body>
 <div id="phone">
   <header>
     <div class="brand">
-      <div class="avatar">📮</div>
-      <h1>Postal Panic<small>le jeu de la gouvernance des données</small></h1>
+      <div class="avatar">🧙‍♀️</div>
+      <h1>Potion Panic<small>l'échoppe de l'alchimiste · un jeu data-gouvernance</small></h1>
     </div>
     <div class="chips">
-      <div class="chip lvl" id="chipLvl">🏠</div>
-      <div class="chip coins">🪙 <span id="coins">0</span></div>
+      <div class="chip day" id="chipDay">🏠</div>
+      <div class="chip gold">🪙 <span id="gold">0</span></div>
     </div>
   </header>
 
-  <!-- ═══════════ ACCUEIL ═══════════ -->
-  <section class="screen active" id="screen-home">
+  <!-- ═════ ACCUEIL ═════ -->
+  <section class="screen active" id="s-home">
     <div class="scroll">
       <div class="hero">
-        <div class="logo">📬</div>
-        <h2>Postal Panic</h2>
-        <p class="tag">Vous reprenez un bureau de poste au bord du chaos.<br/>Saurez-vous le sauver… grâce à la gouvernance des données ?</p>
+        <div class="logo">⚗️</div>
+        <h2>Potion Panic</h2>
+        <p class="tag">Vous héritez d'une échoppe de potions.<br/>Les aventuriers affluent… mais vos ingrédients sont un désastre.<br/><b style="color:var(--gold)">6 journées pour bâtir un commerce légendaire.</b></p>
       </div>
-      <div class="card">
-        <h3>Votre mission</h3>
-        <p>Des clients déposent des lettres. À vous de les trier vers la bonne ville — ou de les refuser quand c'est impossible. Chaque lettre livrée rapporte des pièces. Chaque lettre perdue coûte cher… et fâche les clients.</p>
+      <div class="daychips" id="dayChips"></div>
+      <button class="btn big gold" style="margin-top:18px" onclick="G.startNext()">▶︎ &nbsp;OUVRIR L'ÉCHOPPE</button>
+      <div class="card" style="margin-top:16px">
+        <h3>Comment jouer</h3>
+        <p>1️⃣ Touchez <b>2 ingrédients</b> de l'étagère · 2️⃣ <b>PRÉPARER</b> · 3️⃣ touchez le <b>client</b>.<br/>Jetez ce qui pourrit avant qu'il gâche vos potions ! 🪰</p>
       </div>
-      <div id="lvlList"></div>
-      <button class="btn big" style="margin-top:18px" onclick="game.startNext()">▶︎ &nbsp;JOUER</button>
-      <p style="text-align:center;margin-top:12px;font-size:11.5px;color:var(--on-surface-variant);font-weight:600">
-        Un exercice de sensibilisation à la gouvernance des données ·<br/>définitions · qualité · rôles &amp; responsabilités
+      <p style="text-align:center;margin-top:14px;font-size:10.5px;color:var(--parch-dim);font-weight:700;opacity:.8">
+        Sensibilisation à la gouvernance des données · définitions · qualité · rôles · IA
       </p>
     </div>
   </section>
 
-  <!-- ═══════════ INTRO NIVEAU ═══════════ -->
-  <section class="screen" id="screen-intro">
-    <div class="scroll" id="introContent"></div>
+  <!-- ═════ INTRO JOURNÉE ═════ -->
+  <section class="screen" id="s-intro">
+    <div class="scroll" id="introBox"></div>
   </section>
 
-  <!-- ═══════════ JEU ═══════════ -->
-  <section class="screen" id="screen-game">
+  <!-- ═════ JEU ═════ -->
+  <section class="screen" id="s-game">
     <div id="hud">
-      <div class="pill" id="hudProgress">1/10</div>
-      <div id="patienceWrap"><div id="patienceBar"></div></div>
-      <div class="pill" id="hudScore">✓0 ✗0</div>
+      <div class="pill" id="hudDay">Jour 1</div>
+      <div class="grow" id="hudInfo"></div>
+      <div class="pill" id="hudLeft">👥 6</div>
     </div>
-    <div id="stage">
-      <div id="customerRow">
-        <div id="customerFace">🙂</div>
-        <div id="bubble">…</div>
+    <div id="customers"></div>
+    <div id="shelfWrap">
+      <div id="shelfHead">
+        <span>🧺 GARDE-MANGER</span>
+        <span class="cert" id="certBadge">✨ RÉSERVE CERTIFIÉE</span>
+        <button class="btn ghost" id="btnCodex" style="padding:3px 10px;font-size:10px;border-radius:8px;display:none" onclick="G.openCodex()">📖 CODEX</button>
       </div>
-      <div id="envelope">
-        <div id="envStampZone"></div>
-        <div class="envrow">
-          <div style="grid-column:1/3"><div class="fieldlbl">Destinataire</div><div class="fieldval" id="fName"></div></div>
-          <div style="grid-column:1/3"><div class="fieldlbl">Adresse</div><div class="fieldval" id="fStreet"></div></div>
-          <div><div class="fieldlbl">Code postal</div><div class="fieldval mono" id="fCp"></div></div>
-          <div><div class="fieldlbl">Ville</div><div class="fieldval" id="fCity"></div></div>
-        </div>
+      <div id="shelf"></div>
+    </div>
+    <div id="decor">🕯️ 🔮 📜</div>
+    <div id="brewZone">
+      <div id="cauldronBox">
+        <div id="slots"><div class="cslot" data-s="0"></div><div class="cslot" data-s="1"></div></div>
+        <div id="cauldronEmoji">🫕</div>
+        <button class="btn green" id="btnBrew" onclick="G.brew()">🥄 PRÉPARER</button>
       </div>
-      <div id="controls">
-        <button class="btn blue" onclick="game.applyControl('incomplete')">🧩 COMPLÉTUDE<small>champs manquants ?</small></button>
-        <button class="btn yellow" onclick="game.applyControl('obsolete')">🕐 FRAÎCHEUR<small>donnée à jour ?</small></button>
-        <button class="btn brown" onclick="game.applyControl('incoherent')">⚖️ COHÉRENCE<small>CP ↔ ville ?</small></button>
+      <div id="handBox">
+        <div id="handLbl">EN MAIN</div>
+        <div id="hand" onclick="G.trashHand()"></div>
+        <button class="btn red" id="btnTrashHand" onclick="G.trashHand()">🗑️ jeter</button>
       </div>
-      <div id="toolbar">
-        <button class="btn ghost" id="btnRef" onclick="game.openRef()" style="display:none"><span class="ic">📖</span>RÉFÉRENTIEL D'ADRESSES</button>
-      </div>
-      <div id="decor">🗄️ 🏤 📦</div>
-      <div id="bins">
-        <button class="btn blue bin" onclick="game.deliver('paris')">Paris<small>CP 75xxx</small></button>
-        <button class="btn bin" style="background-color:var(--primary-container)" onclick="game.deliver('lyon')">Lyon<small>CP 69xxx</small></button>
-        <button class="btn yellow bin" onclick="game.deliver('marseille')">Marseille<small>CP 13xxx</small></button>
-        <button class="btn brown bin" onclick="game.deliver('bordeaux')">Bordeaux<small>CP 33xxx</small></button>
-      </div>
-      <div id="actionRow">
-        <button class="btn red" onclick="game.reject()">🚫 RETOUR EXPÉDITEUR</button>
-      </div>
-      <div id="toast"></div>
+    </div>
+    <div id="hint"></div>
+    <div id="stagefx"></div>
+    <div id="flash"></div>
+    <div id="boom">💥</div>
+    <div id="toast"></div>
+  </section>
+
+  <!-- ═════ FIN DE JOURNÉE + BOUTIQUE ═════ -->
+  <section class="screen" id="s-end">
+    <div class="scroll" id="endBox"></div>
+  </section>
+
+  <!-- ═════ GOLEM ═════ -->
+  <section class="screen" id="s-golem">
+    <div id="golemStage">
+      <div id="golemTitle"></div>
+      <div id="golemBody">🤖</div>
+      <div id="satWrap"><div id="satBar"></div></div>
+      <div id="golemShelf"></div>
+      <div id="golemOut"></div>
+      <div id="golemStamp"></div>
+      <button class="btn big" id="golemCta" style="display:none"></button>
     </div>
   </section>
 
-  <!-- ═══════════ FIN DE NIVEAU ═══════════ -->
-  <section class="screen" id="screen-end">
-    <div class="scroll" id="endContent"></div>
+  <!-- ═════ FINAL ═════ -->
+  <section class="screen" id="s-final">
+    <div class="scroll" id="finalBox"></div>
   </section>
 
-  <!-- ═══════════ ÉCRAN FINAL ═══════════ -->
-  <section class="screen" id="screen-final">
-    <div class="scroll" id="finalContent"></div>
-  </section>
-
-  <!-- ═══════════ MODALES ═══════════ -->
-  <div class="modal" id="modal-ref" onclick="if(event.target===this)this.classList.remove('open')">
+  <!-- ═════ MODALES ═════ -->
+  <div class="modal" id="m-inspect">
     <div class="sheet">
-      <h3>📖 Référentiel d'adresses</h3>
-      <p class="sub">La source de vérité unique et validée des adresses clients. <b>Une adresse valide = Nom + N°&nbsp;et rue + Code postal + Ville.</b></p>
-      <div id="refList"></div>
-      <button class="btn big ghost" style="margin-top:14px" onclick="document.getElementById('modal-ref').classList.remove('open')">FERMER</button>
+      <h3>🔍 Livraison à inspecter</h3>
+      <p class="sub">Acceptez ✓ ou refusez ✗ chaque caisse. Ce que vous acceptez finit sur vos étagères — <b>et dans vos potions</b>.</p>
+      <div id="insList"></div>
+      <button class="btn big gold" style="margin-top:13px" onclick="G.closeInspection()">VALIDER LA LIVRAISON</button>
     </div>
   </div>
 
-  <div class="modal" id="modal-ticket">
+  <div class="modal" id="m-ticket">
     <div class="sheet">
-      <h3>🎫 Ticket qualité de données</h3>
-      <p class="sub">En tant que <b>consommateur de la donnée</b>, vous signalez le problème. À qui confier ce ticket ?</p>
-      <div class="ticketbox" id="ticketDesc"></div>
+      <h3>📜 Incident récurrent !</h3>
+      <p class="sub">Vous <b>consommez</b> ces ingrédients — c'est donc vous qui signalez. Qui doit régler ça <b>à la source</b> ?</p>
+      <div class="tbox" id="ticketDesc"></div>
       <div id="ticketRoles"></div>
-      <p id="ticketFeedback" style="margin-top:10px;font-size:13px;font-weight:800;min-height:18px;"></p>
+      <p id="ticketFb"></p>
     </div>
   </div>
 
-  <div id="particles"></div>
+  <div class="modal" id="m-codex" onclick="if(event.target===this)this.classList.remove('open'),G.state.paused=false">
+    <div class="sheet">
+      <h3>📖 Le Codex des Recettes</h3>
+      <p class="sub">La définition officielle de chaque potion. <b>Une potion = SA recette, pas d'interprétation.</b></p>
+      <div id="codexList"></div>
+      <button class="btn big ghost" style="margin-top:13px" onclick="document.getElementById('m-codex').classList.remove('open');G.state.paused=false">FERMER</button>
+    </div>
+  </div>
 </div>
 
 <script>
 "use strict";
-/* ══════════════════════════ DONNÉES ══════════════════════════ */
-const CITIES = {paris:{label:"Paris",cp:"75"}, lyon:{label:"Lyon",cp:"69"}, marseille:{label:"Marseille",cp:"13"}, bordeaux:{label:"Bordeaux",cp:"33"}};
-
-const REFERENTIEL = [
-  {name:"Marie Martin",   street:"12 rue des Lilas",          cp:"75011", city:"Paris",     bin:"paris"},
-  {name:"Lucas Petit",    street:"30 rue du Faubourg",        cp:"75010", city:"Paris",     bin:"paris"},
-  {name:"Amina Diallo",   street:"5 rue de la République",    cp:"69001", city:"Lyon",      bin:"lyon"},
-  {name:"Jean Dupont",    street:"8 avenue Foch",             cp:"69006", city:"Lyon",      bin:"lyon",
-   moved:"⚠️ A déménagé en 2024 — ancienne adresse : 3 rue Vieille, 13002 Marseille"},
-  {name:"Sofia Rossi",    street:"25 quai des Belges",        cp:"13001", city:"Marseille", bin:"marseille"},
-  {name:"Hugo Lefèvre",   street:"2 place Castellane",        cp:"13006", city:"Marseille", bin:"marseille"},
-  {name:"Pierre Bernard", street:"14 cours de l'Intendance",  cp:"33000", city:"Bordeaux",  bin:"bordeaux"},
-  {name:"Chloé Moreau",   street:"18 rue Sainte-Catherine",   cp:"33000", city:"Bordeaux",  bin:"bordeaux"},
-  {name:"Inès Garcia",    street:"21 rue Oberkampf",          cp:"75011", city:"Paris",     bin:"paris",
-   moved:"⚠️ A déménagé en 2025 — ancienne adresse : 7 allée des Pins, 33000 Bordeaux"},
+/* ═══════════════ DONNÉES ═══════════════ */
+const ING = {
+  fleurlune:{n:"Fleur de lune", e:"🌸"},
+  larme:    {n:"Larme de fée",  e:"💧"},
+  ecaille:  {n:"Écaille de dragon", e:"🐉"},
+  champi:   {n:"Champignon de feu", e:"🍄"},
+  etoile:   {n:"Poussière d'étoile", e:"⭐"},
+  ombre:    {n:"Herbe d'ombre", e:"🌿"},
+};
+const KINDS = Object.keys(ING);
+const POTIONS = {
+  soin: {n:"Potion de Soin", e:"❤️", glow:"#e5484d", recipe:["fleurlune","larme"]},
+  force:{n:"Élixir de Force", e:"💪", glow:"#f28b18", recipe:["champi","ecaille"]},
+  invis:{n:"Philtre d'Invisibilité", e:"👻", glow:"#5b8bf7", recipe:["etoile","ombre"]},
+};
+const PKEYS = Object.keys(POTIONS);
+const FACES = [["🧙‍♂️","Mage"],["🧝‍♀️","Rôdeuse"],["🥷","Assassin"],["🧚","Fée"],["🧌","Troll"],["🧛","Vampire"],["🦸‍♀️","Héroïne"],["🧑‍🌾","Paysan"]];
+const VAGUE = [
+  {t:"Un élixir,<br/>vite !", pool:PKEYS},
+  {t:"Comme<br/>d'habitude !", pool:PKEYS},
+  {t:"Un remontant,<br/>là.", pool:PKEYS},
+  {t:"La potion<br/>ROUGE !", pool:["soin"]},
+  {t:"Le philtre<br/>BLEU !", pool:["invis"]},
+  {t:"Un truc pour<br/>être costaud !", pool:["force"]},
 ];
-const refByName = n => REFERENTIEL.find(r => n && r.name.toLowerCase().includes(n.toLowerCase().replace(/^(m\.|mme|mlle)\s*/,"")));
-
-const FACES = ["🧑‍🦰","👵","👨‍🦱","👩‍🦳","🧔","👩","👴","🧕","👨‍🎓","👩‍🌾"];
-
-/*
- Lettre : {name,street,cp,city} = champs visibles ("" = manquant)
- answer : 'paris'|'lyon'|'marseille'|'bordeaux'|'reject'
- defect : null | 'incomplete' | 'obsolete' | 'incoherent'   (niveaux 3-4 : contrôle requis avant tri)
- fix    : champs corrigés après contrôle
- stale  : true → chip "MàJ 2019" (indice fraîcheur)
- say    : phrase du client
-*/
-const LEVELS = [
-{ /* ═══ NIVEAU 1 — LE CHAOS ═══ */
-  id:1, title:"Le grand chaos", icon:"🌪️", patience:25, ref:false, controls:false,
-  subtitle:"Aucune règle, aucun référentiel. Débrouillez-vous !",
-  intro:`<p><b>Premier jour au bureau de poste.</b> Les lettres arrivent comme elles arrivent : adresses griffonnées, champs manquants, villes fantômes…</p>
-  <p style="margin-top:8px">Il n'existe <b>aucune définition</b> de ce qu'est une adresse correcte, et <b>aucun référentiel</b> pour vérifier. Triez au jugé&nbsp;: cliquez sur une ville, ou renvoyez la lettre à l'expéditeur.</p>
-  <p style="margin-top:8px;font-weight:800;color:var(--primary)">Bonne chance… vous allez en avoir besoin. 😅</p>`,
-  letters:[
-    {name:"Marie Martin", street:"12 rue des Lilas", cp:"75011", city:"Paris", answer:"paris",
-     say:"C'est pour ma sœur à Paris, tout est marqué dessus !"},
-    {name:"M. Dupont", street:"", cp:"", city:"", answer:"reject",
-     say:"C'est pour M. Dupont. Bah quoi ? Tout le monde connaît M. Dupont !"},
-    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux",
-     say:"Un courrier pour Bordeaux, s'il vous plaît."},
-    {name:"", street:"12 rue de la République", cp:"", city:"", answer:"reject",
-     say:"12 rue de la République. La ville ? Euh… il y a plusieurs rues de la République ?"},
-    {name:"Amina Diallo", street:"5 rue de la République", cp:"69001", city:"", answer:"lyon",
-     say:"J'ai mis le code postal, ça suffit non ?"},
-    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille",
-     say:"Pour Marseille, avec le soleil dedans !"},
-    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75001", city:"Marseille", answer:"reject",
-     say:"Le CP dit Paris, la ville dit Marseille… j'ai recopié ce qu'on m'a donné !"},
-    {name:"Mme Moreau", street:"18 rue Sainte-Catherine", cp:"", city:"", answer:"reject",
-     say:"Rue Sainte-Catherine ! Il y en a dans plein de villes ? Ah bon…"},
-    {name:"J▒an D░p▒nt", street:"8 av. F▒▒▒", cp:"6▒0▒6", city:"", answer:"reject",
-     say:"Désolé, elle a pris la pluie. On lit encore un peu, non ?"},
-    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"13006", city:"", answer:"marseille",
-     say:"Place Castellane… vous savez où c'est, vous, non ?"},
-  ],
-  maxDeliverable:5,
-  lesson:{
-    what:"Sans <b>définition partagée</b> de ce qu'est une adresse valide et sans <b>référentiel</b> de confiance, même le meilleur facteur du monde ne peut pas livrer. Le problème n'est pas la compétence des équipes : ce sont les données.",
-    bridge:`Dans votre entreprise, ces lettres sont vos <b>commandes, clients, factures, patients…</b> Combien de « lettres » circulent sans définition commune ? Un « client actif » : est-ce le même pour le marketing et pour la finance ?`
-  }
-},
-{ /* ═══ NIVEAU 2 — DÉFINITIONS & RÉFÉRENTIEL ═══ */
-  id:2, title:"Le référentiel", icon:"📖", patience:30, ref:true, controls:false,
-  subtitle:"Une définition claire + une source de vérité.",
-  intro:`<p><b>Grande nouvelle !</b> Le bureau adopte enfin&nbsp;:</p>
-  <ul style="margin:8px 0 8px 18px;line-height:1.5">
-    <li>📏 <b>Une définition</b> : adresse valide = Nom + N°&nbsp;et rue + CP + Ville ;</li>
-    <li>📖 <b>Un référentiel d'adresses</b> : la liste officielle et validée des destinataires connus.</li>
-  </ul>
-  <p>Nouveau bouton <b>« Référentiel »</b> pendant le jeu : consultez-le pour retrouver une adresse à partir d'un nom, trancher une incohérence… ou détecter un destinataire inconnu (→ retour expéditeur).</p>`,
-  letters:[
-    {name:"Amina Diallo", street:"", cp:"", city:"", answer:"lyon",
-     say:"C'est pour Amina Diallo. Elle doit bien être dans vos fichiers ?"},
-    {name:"Marie Martin", street:"12 rue des Lilas", cp:"75011", city:"Paris", answer:"paris",
-     say:"Tout est complet cette fois, j'ai vérifié !"},
-    {name:"Karim Benali", street:"4 rue des Fleurs", cp:"31000", city:"Toulouse", answer:"reject",
-     say:"C'est pour Toulouse… vous desservez Toulouse ?"},
-    {name:"Hugo Lefèvre", street:"", cp:"", city:"", answer:"marseille",
-     say:"Hugo Lefèvre, il a déménagé y'a longtemps mais il est connu chez vous non ?"},
-    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75010", city:"Marseille", answer:"paris",
-     say:"On m'a dicté l'adresse au téléphone, la ville me semble bizarre…"},
-    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"33000", city:"Bordeaux", answer:"bordeaux",
-     say:"Direction Bordeaux, tout est en règle !"},
-    {name:"Mme Rossi", street:"", cp:"", city:"", answer:"marseille",
-     say:"C'est pour Mme Rossi… Sofia, je crois ?"},
-    {name:"Occupant", street:"99 rue Imaginaire", cp:"75099", city:"Paris", answer:"reject",
-     say:"« À l'occupant, 99 rue Imaginaire ». C'est un jeu concours, faut que ça parte !"},
-    {name:"Pierre Bernard", street:"", cp:"", city:"", answer:"bordeaux",
-     say:"Pierre Bernard. Le reste, c'est votre métier de le savoir. 😄"},
-    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon",
-     say:"C'est sa vieille adresse, mais bon, ça doit encore marcher ?"},
-  ],
-  maxDeliverable:8,
-  lesson:{
-    what:"Avec une <b>définition claire</b> et un <b>référentiel de confiance</b> (source de vérité unique), presque tout devient triable : les noms seuls se résolvent, les incohérences se tranchent, et l'on sait <b>refuser proprement</b> ce qui n'est pas conforme.",
-    bridge:`C'est exactement le rôle d'un <b>glossaire métier</b> (définitions) et d'un <b>référentiel maître / MDM</b> (clients, produits, fournisseurs…). Une seule source de vérité, et tous les services parlent la même langue.`
-  }
-},
-{ /* ═══ NIVEAU 3 — QUALITÉ ═══ */
-  id:3, title:"Les contrôles qualité", icon:"🔬", patience:35, ref:true, controls:true,
-  subtitle:"Complétude · Fraîcheur · Cohérence",
-  intro:`<p><b>Le référentiel ne suffit pas :</b> encore faut-il détecter <i>quel</i> défaut touche chaque lettre. Vous disposez maintenant de <b>3 contrôles qualité</b>&nbsp;:</p>
-  <ul style="margin:8px 0 8px 18px;line-height:1.6">
-    <li>🧩 <b>Complétude</b> — un champ obligatoire manque ;</li>
-    <li>🕐 <b>Fraîcheur</b> — l'adresse est périmée (regardez le tampon <b>MàJ</b> !) ;</li>
-    <li>⚖️ <b>Cohérence</b> — le CP et la ville se contredisent.</li>
-  </ul>
-  <p>Appliquez le <b>bon contrôle</b> : la lettre est corrigée depuis le référentiel, puis triez-la. Livrer une lettre défectueuse sans la corriger = lettre perdue !</p>`,
-  letters:[
-    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille", stale:false,
-     say:"Rien à signaler, je suis un client modèle."},
-    {name:"Marie Martin", street:"12 rue des Lilas", cp:"", city:"", answer:"paris", defect:"incomplete",
-     fix:{cp:"75011", city:"Paris"},
-     say:"Zut, j'ai oublié de finir d'écrire l'adresse…"},
-    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon", defect:"obsolete", stale:true,
-     fix:{street:"8 avenue Foch", cp:"69006", city:"Lyon"},
-     say:"C'est l'adresse de mon carnet… il date un peu, mon carnet."},
-    {name:"Amina Diallo", street:"5 rue de la République", cp:"75001", city:"Lyon", answer:"lyon", defect:"incoherent",
-     fix:{cp:"69001"},
-     say:"75001 Lyon. Quoi ? Un code postal, c'est un code postal !"},
-    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"", city:"", answer:"marseille", defect:"incomplete",
-     fix:{cp:"13006", city:"Marseille"},
-     say:"J'avais plus de place sur l'enveloppe pour tout écrire."},
-    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux", stale:false,
-     say:"Complet, cohérent, à jour. Comme mes impôts. 😌"},
-    {name:"Inès Garcia", street:"7 allée des Pins", cp:"33000", city:"Bordeaux", answer:"paris", defect:"obsolete", stale:true,
-     fix:{street:"21 rue Oberkampf", cp:"75011", city:"Paris"},
-     say:"Inès ? Elle est montée à Paris, mais je n'ai que sa vieille adresse."},
-    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"69002", city:"Bordeaux", answer:"bordeaux", defect:"incoherent",
-     fix:{cp:"33000"},
-     say:"69002 Bordeaux… c'est le stagiaire qui a rempli le champ."},
-    {name:"M. X", street:"1 rue du Mystère", cp:"00000", city:"", answer:"reject",
-     say:"Chut. Ne posez pas de questions. Livrez, c'est tout."},
-  ],
-  maxDeliverable:8,
-  lesson:{
-    what:"La qualité des données se mesure sur des <b>dimensions précises</b> : <b>complétude</b> (rien ne manque), <b>fraîcheur</b> (à jour), <b>cohérence</b> (pas de contradictions). Chaque dimension a son contrôle — et corriger à l'entrée coûte bien moins cher que de perdre la lettre.",
-    bridge:`En entreprise, ce sont les <b>contrôles qualité automatisés</b> : champs obligatoires, dates de mise à jour, règles de cohérence inter-champs. Une adresse client périmée = un colis perdu ; un RIB incohérent = un paiement bloqué ; un champ vide = une relance impossible.`
-  }
-},
-{ /* ═══ NIVEAU 4 — LES RÔLES ═══ */
-  id:4, title:"L'équipe gouvernance", icon:"🧑‍🤝‍🧑", patience:35, ref:true, controls:true, tickets:true,
-  subtitle:"Corriger les lettres, c'est bien. Corriger la source, c'est mieux.",
-  intro:`<p><b>Vous corrigez les mêmes défauts en boucle…</b> Il est temps de traiter les problèmes <b>à la racine</b>. Une organisation de gouvernance se met en place&nbsp;:</p>
-  <ul style="margin:8px 0 8px 18px;line-height:1.6;font-size:13.5px">
-    <li>🙋 <b>Vous — Consommateur</b> : vous utilisez la donnée et <b>signalez</b> les problèmes ;</li>
-    <li>👑 <b>Data Owner</b> : responsable d'un jeu de données, valide règles et accès ;</li>
-    <li>🏛️ <b>Domain Owner</b> : responsable d'un domaine entier, arbitre entre domaines ;</li>
-    <li>📐 <b>Data Steward métier</b> : définit et documente les règles métier ;</li>
-    <li>🔧 <b>Data Steward IT</b> : implémente les contrôles et répare les flux.</li>
-  </ul>
-  <p>Quand un problème récurrent apparaît, un <b>ticket</b> se crée : routez-le vers le <b>bon rôle</b>. Bien routé → le défaut disparaît des lettres suivantes ! 🎉</p>`,
-  letters:[
-    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75010", city:"Paris", answer:"paris",
-     say:"Une lettre toute simple pour commencer en douceur."},
-    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"", city:"", answer:"bordeaux", defect:"incomplete",
-     fix:{cp:"33000", city:"Bordeaux"}, ticketAfter:"T1",
-     say:"Encore un champ vide ? Personne ne sait ce qu'il faut remplir…"},
-    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon", defect:"obsolete", stale:true,
-     fix:{street:"8 avenue Foch", cp:"69006", city:"Lyon"}, ticketAfter:"T2",
-     say:"Troisième fois qu'on m'écrit à l'ancienne adresse ce mois-ci !"},
-    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille", ticketBefore:"T3",
-     say:"Il paraît que le service Marketing veut vos fichiers ?"},
-    {name:"Marie Martin", street:"12 rue des Lilas", cp:"", city:"", answer:"paris", defect:"incomplete",
-     fix:{cp:"75011", city:"Paris"},
-     say:"Un champ vide… enfin, si le ticket a été bien traité, plus pour longtemps !"},
-    {name:"Amina Diallo", street:"5 rue de la République", cp:"13001", city:"Lyon", answer:"lyon", defect:"incoherent",
-     fix:{cp:"69001"}, ticketBefore:"T4",
-     say:"Le colis et le courrier n'ont pas la même adresse pour moi. Cherchez l'erreur !"},
-    {name:"Inès Garcia", street:"7 allée des Pins", cp:"33000", city:"Bordeaux", answer:"paris", defect:"obsolete", stale:true,
-     fix:{street:"21 rue Oberkampf", cp:"75011", city:"Paris"},
-     say:"Toujours la vieille adresse d'Inès… ou plus, si le flux est réparé ?"},
-    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"69006", city:"Marseille", answer:"marseille", defect:"incoherent",
-     fix:{cp:"13006"},
-     say:"Un dernier CP farfelu pour la route !"},
-    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux",
-     say:"Et une dernière lettre impeccable pour finir en beauté !"},
-  ],
-  maxDeliverable:8,
-  lesson:{
-    what:"La qualité ne tient pas sans <b>rôles clairs</b> : le <b>consommateur</b> signale, le <b>steward métier</b> définit les règles, le <b>steward IT</b> les implémente, le <b>data owner</b> décide pour son jeu de données, le <b>domain owner</b> arbitre entre domaines. Bien routé, un problème se corrige <b>une fois pour toutes</b> — à la source.",
-    bridge:`Sans rôles, chaque incident se règle « au talent » et revient le mois suivant. Avec des rôles, l'organisation apprend : <b>moins de pompiers, plus de plombiers.</b> Qui joue chacun de ces rôles chez vous aujourd'hui ?`
-  }
-}
-];
-
 const ROLES = [
-  {id:"owner",  ic:"👑", name:"Data Owner",          desc:"Responsable d'un jeu de données : valide les règles, les usages et les accès."},
-  {id:"domain", ic:"🏛️", name:"Domain Owner",        desc:"Responsable d'un domaine de données : arbitre les sujets transverses entre domaines."},
-  {id:"stewB",  ic:"📐", name:"Data Steward métier", desc:"Définit et documente les règles et définitions métier."},
-  {id:"stewIT", ic:"🔧", name:"Data Steward IT",     desc:"Implémente les contrôles et répare les flux techniques."},
+  {id:"scribe", ic:"📐", name:"Scribe des Recettes", desc:"définit et écrit les règles"},
+  {id:"artif",  ic:"🔧", name:"Artificier", desc:"répare flux et machines"},
+  {id:"maitre", ic:"👑", name:"Maître de Guilde", desc:"décide pour SA réserve : règles et accès"},
+  {id:"conseil",ic:"🏛️", name:"Conseil des Archimages", desc:"arbitre ENTRE guildes"},
+];
+const TICKETS = [
+  {id:"T1", answer:"scribe", effect:"unlabeled",
+   desc:"Des sacs <b>sans étiquette</b> arrivent chaque jour : aucune règle d'étiquetage n'a jamais été écrite.",
+   ok:"📐 Le Scribe publie LA règle d'étiquetage. Plus aucun sac « ??? » ne sera livré — et vos sacs actuels sont ré-étiquetés !",
+   wrong:{artif:"🔧 « Je répare des machines, je n'écris pas les règles. »", maitre:"👑 « Je validerai la règle… quand quelqu'un l'aura écrite. »", conseil:"🏛️ « Une règle interne à votre échoppe ? Pas un sujet inter-guildes. »"}},
+  {id:"T2", answer:"artif", effect:"rot",
+   desc:"Tout pourrit à vitesse anormale : le <b>chariot réfrigéré</b> du fournisseur est en panne depuis des lunes.",
+   ok:"🔧 L'Artificier répare le chariot ! Les livraisons arrivent fraîches et se conservent 4× plus longtemps.",
+   wrong:{scribe:"📐 « La règle de fraîcheur existe déjà. C'est le chariot qui est cassé ! »", maitre:"👑 « Je suis responsable de la réserve, pas mécanicien. »", conseil:"🏛️ « Un chariot en panne ? Ce n'est pas un arbitrage entre guildes. »"}},
+  {id:"T3", answer:"conseil", effect:"mismatch",
+   desc:"Herboristes et Chasseurs n'utilisent <b>pas les mêmes noms</b> : leurs étiquettes se contredisent sur vos bocaux.",
+   ok:"🏛️ Le Conseil impose une nomenclature unique aux deux guildes. Fini les étiquettes mensongères — corrigé à la source !",
+   wrong:{scribe:"📐 « J'ai documenté les deux nomenclatures… mais trancher entre deux guildes me dépasse. »", artif:"🔧 « Rien à réparer : chacun étiquette “correctement”… dans SA langue. »", maitre:"👑 « Mon autorité s'arrête à ma réserve. Deux guildes, ça se tranche au-dessus. »"}},
+  {id:"T4", answer:"maitre", effect:null, bonus:40,
+   desc:"Votre apprenti veut <b>piocher librement</b> dans la réserve d'ingrédients rares pour ses expériences.",
+   ok:"👑 Le Maître de Guilde accorde un accès encadré : 2 ingrédients par lune, sous inventaire. La donnée circule, sous contrôle. +40 🪙",
+   wrong:{scribe:"📐 « Je documente qui a accès… je ne le décide pas. »", artif:"🔧 « Je peux forger une clé — dès que le Maître aura dit oui ! »", conseil:"🏛️ « L'accès à UNE réserve ? C'est la décision de SON maître. »"}},
+];
+const DAYS = [
+  {id:1, icon:"🌪️", name:"Le Chaos", goal:"Servez les aventuriers. Débrouillez-vous.",
+   customers:6, vague:true, patience:32, spawnGap:8, decay:2.0,
+   pollution:{rot:.30, mismatch:.20, unlabeled:.20},
+   lesson:"📖 Sans définitions partagées, on brasse au hasard — et on jette presque tout.",
+   shop:{key:"codex", ic:"📖", name:"Le Codex des Recettes", price:40,
+     desc:"La définition officielle de chaque potion : les commandes deviennent claires, les recettes aussi."}},
+  {id:2, icon:"📖", name:"Le Codex", goal:"Les commandes sont claires. Les livraisons… toujours pas.",
+   customers:7, vague:false, patience:30, spawnGap:8, decay:2.0,
+   pollution:{rot:.30, mismatch:.20, unlabeled:.18},
+   lesson:"🔍 Définir ne suffit pas : la mauvaise qualité entre encore par la porte des livraisons.",
+   shop:{key:"inspect", ic:"🔍", name:"Le Poste d'Inspection", price:60,
+     desc:"Contrôlez chaque livraison AVANT qu'elle touche vos étagères : pourri, sans étiquette, incohérent → refusé."}},
+  {id:3, icon:"🔍", name:"L'Inspection", goal:"Nouveau : inspectez les caisses AVANT de les accepter.",
+   customers:7, vague:false, patience:30, spawnGap:8, decay:2.0,
+   pollution:{rot:.35, mismatch:.25, unlabeled:.22},
+   lesson:"🧑‍🤝‍🧑 Vous filtrez… mais le fournisseur continue d'envoyer du pourri. Il faut corriger À LA SOURCE.",
+   shop:{key:"guild", ic:"🏰", name:"La Charte de la Guilde", price:80,
+     desc:"Recrutez les rôles de la gouvernance : chaque problème récurrent sera réglé une fois pour toutes."}},
+  {id:4, icon:"🏰", name:"La Guilde", goal:"Les problèmes reviennent ? Confiez-les au bon rôle.",
+   customers:8, vague:false, patience:30, spawnGap:9, decay:2.0,
+   pollution:{rot:.30, mismatch:.22, unlabeled:.20}, tickets:true,
+   lesson:"⚙️ Un problème bien routé disparaît pour toujours. Moins de pompiers, plus de plombiers.",
+   shop:null},
+  {id:5, icon:"⚡", name:"Le Grand Rush", goal:"Tout est en place. Prouvez-le : grosse affluence !",
+   customers:10, vague:false, patience:26, spawnGap:5.5, decay:.5,
+   pollution:{rot:0, mismatch:0, unlabeled:0}, certified:true,
+   lesson:"🤖 Vos étagères sont saines, votre échoppe tourne. Et si une IA s'en occupait ?",
+   shop:{key:"golem", ic:"🤖", name:"Le Golem Alchimiste", price:150,
+     desc:"Il apprend de VOS étagères et brasse tout seul, sans fatigue, sans jugement… sans discernement."}},
+  {id:6, icon:"🤖", name:"Le Golem", goal:"Il ne jugera pas vos ingrédients. Il les reproduira.",
+   golem:true},
 ];
 
-const TICKETS = {
-  T1:{desc:"« Champ vide » en série : la règle de <b>complétude</b> d'une adresse n'est écrite nulle part. Chacun remplit comme il veut. Il faut <b>formaliser la définition métier</b>.",
-      answer:"stewB", effect:"incomplete",
-      success:"📐 Le Data Steward métier publie la règle : « adresse valide = Nom + rue + CP + ville ». Les formulaires sont mis à jour : <b>les prochaines lettres arriveront complètes !</b>",
-      wrong:{owner:"👑 « Je valide volontiers la règle… quand quelqu'un l'aura rédigée. Formaliser une définition métier, c'est le rôle du steward métier. »",
-             domain:"🏛️ « C'est un sujet interne au domaine Courrier, pas un arbitrage entre domaines. Voyez le steward métier. »",
-             stewIT:"🔧 « Je peux coder un contrôle… mais contre quelle règle ? Personne ne l'a définie. Ce n'est pas à l'IT d'inventer la définition métier. »"}},
-  T2:{desc:"Les adresses <b>périmées</b> se multiplient : le flux qui synchronise le référentiel avec les déclarations de déménagement est <b>en panne depuis 3 mois</b>.",
-      answer:"stewIT", effect:"obsolete",
-      success:"🔧 Le Data Steward IT répare le flux de synchronisation : <b>le référentiel se met à jour automatiquement. Fini les adresses périmées !</b>",
-      wrong:{owner:"👑 « Je suis responsable de la donnée, pas du tuyau. Réparer un flux technique, c'est le steward IT. »",
-             domain:"🏛️ « Un flux en panne dans un seul domaine ? Ce n'est pas un arbitrage inter-domaines. Le steward IT s'en charge. »",
-             stewB:"📐 « La règle de mise à jour est claire et documentée — c'est le flux technique qui est cassé. Pas mon périmètre. »"}},
-  T3:{desc:"Le service <b>Marketing</b> demande l'accès au fichier des adresses clients pour une campagne. Qui doit <b>valider cet accès</b> ?",
-      answer:"owner", effect:null, bonus:200,
-      success:"👑 Le Data Owner examine la demande, vérifie la finalité et accorde un accès encadré. <b>+200 🪙 — la donnée circule, mais sous contrôle !</b>",
-      wrong:{domain:"🏛️ « Un accès à UN jeu de données ? C'est la décision de son Data Owner, pas la mienne. »",
-             stewB:"📐 « Je documente qui a accès… mais je ne décide pas. C'est le Data Owner qui valide. »",
-             stewIT:"🔧 « Je peux ouvrir l'accès techniquement — dès que le Data Owner l'aura validé. Pas avant ! »"}},
-  T4:{desc:"Le domaine <b>Courrier</b> et le domaine <b>Colis</b> utilisent des <b>identifiants clients différents</b> : les adresses se contredisent d'un domaine à l'autre. Qui doit <b>arbitrer</b> ?",
-      answer:"domain", effect:"incoherent",
-      success:"🏛️ Le Domain Owner arbitre : un identifiant client unique pour les deux domaines. <b>Les incohérences disparaissent à la source !</b>",
-      wrong:{owner:"👑 « Mon autorité s'arrête à mon jeu de données. Un conflit ENTRE domaines, ça se règle au-dessus : Domain Owner. »",
-             stewB:"📐 « Je peux documenter les deux formats… mais trancher entre deux domaines, ce n'est pas mon rôle. »",
-             stewIT:"🔧 « Je peux implémenter la solution retenue — encore faut-il que quelqu'un tranche. C'est un arbitrage de Domain Owner. »"}},
-};
-
-/* ══════════════════════════ AUDIO ══════════════════════════ */
-let audioCtx=null;
-function beep(freq,dur,type="sine",vol=.15){
-  try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type=type; o.frequency.value=freq; g.gain.value=vol;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
-    o.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
+/* ═══════════════ AUDIO ═══════════════ */
+let AC=null;
+function beep(f,d,t="sine",v=.14){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d);
+}catch(e){}}
 const sfx={
-  good(){beep(660,.12);setTimeout(()=>beep(880,.18),90);},
-  bad(){beep(220,.25,"square",.12);},
-  coin(){beep(1100,.08,"triangle");setTimeout(()=>beep(1400,.12,"triangle"),70);},
-  tick(){beep(500,.05,"triangle",.07);},
-  fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*140));}
+  pick(){beep(700,.06,"triangle",.1);},
+  good(){beep(660,.1);setTimeout(()=>beep(880,.16),80);},
+  coin(){beep(1200,.07,"triangle");setTimeout(()=>beep(1500,.1,"triangle"),60);},
+  bad(){beep(200,.28,"square",.11);},
+  boom(){beep(90,.4,"sawtooth",.2);beep(60,.5,"square",.15);},
+  brew(){beep(300,.12,"triangle");setTimeout(()=>beep(420,.12,"triangle"),100);},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.13),i*130));},
 };
 
-/* ══════════════════════════ MOTEUR ══════════════════════════ */
+/* ═══════════════ ÉTAT & OUTILS ═══════════════ */
 const $=id=>document.getElementById(id);
-function show(screen){
-  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  $(screen).classList.add("active");
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+function toast(msg,cls,dur){const t=$("toast");t.innerHTML=msg;t.className="show "+(cls||"");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),dur||1400);}
+function floaty(txt,color,x,y){
+  const f=document.createElement("div");f.className="floaty";f.textContent=txt;f.style.color=color||"#fff";
+  f.style.left=(x??(40+Math.random()*40))+"%";f.style.top=(y??46)+"%";
+  $("stagefx").appendChild(f);setTimeout(()=>f.remove(),1050);
 }
-function particles(x,y,n=8){
-  const cont=$("particles"), colors=["#ff9d00","#2e5bff","#f9e500","#ba1a1a","#1e7d32"];
-  for(let i=0;i<n;i++){
-    const p=document.createElement("div"); p.className="pt";
-    p.style.background=colors[Math.floor(Math.random()*colors.length)];
-    p.style.left=x+"px"; p.style.top=y+"px";
-    cont.appendChild(p);
-    const a=Math.random()*Math.PI*2, d=25+Math.random()*55;
-    p.animate([{transform:"translate(0,0) scale(1)",opacity:1},
-               {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],
-              {duration:450,easing:"cubic-bezier(0,0,.2,1)"}).onfinish=()=>p.remove();
-  }
+function boomFx(){const b=$("boom");b.classList.remove("go");void b.offsetWidth;b.classList.add("go");
+  $("s-game").classList.add("shake");setTimeout(()=>$("s-game").classList.remove("shake"),500);
+  const fl=$("flash");fl.style.opacity=".7";setTimeout(()=>fl.style.opacity="0",120);sfx.boom();}
+function confetti(){
+  const colors=["#f2b418","#8b5cf6","#2fbf71","#e5484d","#5b8bf7"];
+  for(let i=0;i<46;i++){const c=document.createElement("div");c.className="confetto";
+    c.style.left=Math.random()*100+"%";c.style.background=rnd(colors);
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=(Math.random()*1)+"s";
+    $("phone").appendChild(c);setTimeout(()=>c.remove(),5000);}
 }
-document.addEventListener("pointerdown",e=>particles(e.clientX,e.clientY,5));
 
-const game={
-  coins:0, unlocked:1, level:null, li:0, queue:[], cur:null,
-  stats:null, patTimer:null, patLeft:0, controlUsed:false,
-  resolvedDefects:new Set(), results:[],   // résultats par niveau
+let IID=0;
+function makeIngredient(pollution,decay){
+  const kind=rnd(KINDS);
+  const ing={id:++IID, kind, tagKind:kind, labeled:true, fresh:100, decay};
+  const r=Math.random();
+  if(r<pollution.mismatch){ let o; do{o=rnd(KINDS);}while(o===kind); ing.tagKind=o; }
+  else if(r<pollution.mismatch+pollution.unlabeled){ ing.labeled=false; }
+  else if(r<pollution.mismatch+pollution.unlabeled+pollution.rot){ ing.fresh=20+Math.random()*30; }
+  return ing;
+}
+const freshState=f=> f>60?"fresh":(f>25?"wilt":"rot");
 
-  /* ---- accueil ---- */
-  renderHome(){
-    $("chipLvl").textContent="🏠";
-    const box=$("lvlList"); box.innerHTML="";
-    LEVELS.forEach((L,i)=>{
-      const done=this.results[i];
-      const locked=i+1>this.unlocked;
-      box.insertAdjacentHTML("beforeend",`
-        <div class="lvlrow ${locked?"locked":""}" ${locked?"":`onclick="game.start(${i})"`} style="cursor:${locked?"default":"pointer"}">
-          <div class="num">${locked?"🔒":L.icon}</div>
-          <div class="info"><b>Niveau ${L.id} — ${L.title}</b><span>${L.subtitle}</span></div>
-          <div class="stars">${done?stars(done.pct):""}</div>
-        </div>`);
+/* ═══════════════ MOTEUR ═══════════════ */
+const G={
+  state:null, maxDay:1, results:{},
+  gold:0, upgrades:{codex:false,inspect:false,guild:false,golem:false},
+
+  addGold(n,silent){this.gold=Math.max(0,this.gold+n);$("gold").textContent=this.gold;if(!silent&&n>0)sfx.coin();},
+
+  /* ─── accueil ─── */
+  home(){
+    $("chipDay").textContent="🏠";
+    const box=$("dayChips");box.innerHTML="";
+    DAYS.forEach((d,i)=>{
+      const locked=d.id>this.maxDay, done=!!this.results[d.id];
+      box.insertAdjacentHTML("beforeend",
+        `<div class="daychip ${locked?"locked":""} ${done?"done":""}" onclick="G.startDay(${i})">${locked?"🔒":d.icon}<span>J${d.id}</span></div>`);
     });
-    show("screen-home");
+    show("s-home");
   },
-  startNext(){ this.start(Math.min(this.unlocked,LEVELS.length)-1); },
+  startNext(){ this.startDay(Math.min(this.maxDay,DAYS.length)-1); },
 
-  /* ---- intro niveau ---- */
-  start(i){
-    this.level=LEVELS[i]; this.li=i;
-    $("chipLvl").textContent=`Niv. ${this.level.id}`;
-    $("introContent").innerHTML=`
-      <div class="hero" style="padding-top:14px">
-        <div class="logo">${this.level.icon}</div>
-        <h2 style="font-size:26px">Niveau ${this.level.id}<br/>${this.level.title}</h2>
+  /* ─── intro journée ─── */
+  startDay(i){
+    const d=DAYS[i];
+    // rejouer un jour avancé depuis le menu → upgrades du parcours accordés
+    this.upgrades.codex   = this.upgrades.codex   || d.id>=2;
+    this.upgrades.inspect = this.upgrades.inspect || d.id>=3;
+    this.upgrades.guild   = this.upgrades.guild   || d.id>=4;
+    $("chipDay").textContent="J"+d.id;
+    $("introBox").innerHTML=`
+      <div class="hero" style="padding-top:26px">
+        <div class="logo">${d.icon}</div>
+        <h2 style="font-size:27px">Jour ${d.id} — ${d.name}</h2>
+        <p class="tag" style="font-size:16px;margin-top:12px">${d.goal}</p>
       </div>
-      <div class="card">${this.level.intro}</div>
-      ${this.level.ref?`<div class="card" style="background:var(--secondary-fixed);border-color:var(--secondary)"><h3 style="color:var(--secondary)">📖 Outil disponible</h3><p>Le <b>référentiel d'adresses</b> est consultable à tout moment pendant la partie.</p></div>`:""}
-      <button class="btn big" style="margin-top:16px" onclick="game.play()">C'EST PARTI !</button>
-      <button class="btn big ghost" style="margin-top:10px" onclick="game.renderHome()">← Retour</button>`;
-    show("screen-intro");
+      ${d.id===1?`<div class="card"><p style="text-align:center">🧺 2 ingrédients → 🫕 PRÉPARER → 🙋 servir le client<br/><span style="font-size:12px;color:var(--ink-soft)">Surveillez la fraîcheur… tout finit par pourrir. 🪰</span></p></div>`:""}
+      ${d.id===3?`<div class="card"><p style="text-align:center">🔍 À chaque livraison : <b>✓ accepter</b> ou <b>✗ refuser</b> chaque caisse.</p></div>`:""}
+      ${d.id===4?`<div class="card"><p style="text-align:center">📜 Des incidents apparaîtront : <b>routez-les vers le bon rôle</b> pour les régler à la source.</p></div>`:""}
+      <button class="btn big gold" style="margin-top:18px" onclick="G.play(${i})">GO !</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">← Menu</button>`;
+    show("s-intro");
   },
 
-  /* ---- boucle de jeu ---- */
-  play(){
-    this.queue=this.level.letters.map(l=>({...l}));
-    this.stats={ok:0,ko:0,rejOk:0,total:this.queue.length,coinsStart:this.coins};
-    if(this.li<3) this.resolvedDefects.clear();
-    $("controls").classList.toggle("on",!!this.level.controls);
-    $("btnRef").style.display=this.level.ref?"":"none";
-    show("screen-game");
-    this.nextLetter();
-  },
-
-  nextLetter(){
-    clearInterval(this.patTimer);
-    if(!this.queue.length){ this.endLevel(); return; }
-    this.cur=this.queue.shift();
-    this.controlUsed=false;
-    const idx=this.stats.total-this.queue.length;
-    $("hudProgress").textContent=`${idx}/${this.stats.total}`;
-    $("hudScore").textContent=`✓${this.stats.ok+this.stats.rejOk} ✗${this.stats.ko}`;
-
-    // ticket avant la lettre ?
-    if(this.cur.ticketBefore && !this.cur._tbDone){
-      this.cur._tbDone=true; this.queue.unshift(this.cur);
-      const tid=this.cur.ticketBefore;
-      this.cur=null;
-      this.openTicket(tid); return;
-    }
-    // défaut déjà corrigé à la source ?
-    if(this.cur.defect && this.resolvedDefects.has(this.cur.defect)){
-      Object.assign(this.cur,this.cur.fix||{});
-      this.cur.defect=null; this.cur.stale=false; this.cur._autofixed=true;
-    }
-    this.renderLetter();
-    this.startPatience();
-  },
-
-  renderLetter(){
-    const c=this.cur;
-    $("customerFace").textContent=FACES[Math.floor(Math.random()*FACES.length)];
-    $("bubble").textContent="« "+c.say+" »";
-    const set=(id,val)=>{ const el=$(id);
-      el.className=el.className.replace(/ (missing|corrected|suspect)/g,"");
-      if(!val){ el.textContent="— manquant —"; el.classList.add("missing"); }
-      else el.textContent=val;
+  /* ─── boucle temps réel ─── */
+  play(i){
+    const d=DAYS[i];
+    if(d.golem){ this.golemShow(); return; }
+    this.state={
+      di:i, day:d, paused:false,
+      customers:[null,null,null], shelf:[], cauldron:[], hand:null,
+      spawned:0, resolved:0, served:0, lost:0, goldStart:this.gold,
+      spawnT:1.2, deliverT:d.id>=3?14:18, ticketQueue:d.tickets?TICKETS.slice():[],
+      ticketT:d.tickets?12:1e9, effects:new Set(),
     };
-    set("fName",c.name); set("fStreet",c.street); set("fCp",c.cp); set("fCity",c.city);
-    // incohérence visible : CP vs ville
-    if(c.cp && c.city){
-      const pref=c.cp.slice(0,2), exp=Object.values(CITIES).find(x=>x.label.toLowerCase()===c.city.toLowerCase());
-      if(exp && exp.cp!==pref){ $("fCp").classList.add("suspect"); $("fCity").classList.add("suspect"); }
-    }
-    const z=$("envStampZone"); z.innerHTML="";
-    if(this.level.controls){
-      z.innerHTML = c.stale
-        ? `<span class="envtag stale">MàJ&nbsp;2019</span>`
-        : `<span class="envtag fresh">MàJ&nbsp;2026</span>`;
-    }
-    if(c._autofixed) z.innerHTML+=`<span class="envtag fixed">✔ corrigé à la source</span>`;
-    const env=$("envelope"); env.classList.remove("out-good","out-bad","shake");
+    // J5 : gouvernance complète active
+    if(d.certified){ this.state.effects=new Set(["unlabeled","rot","mismatch"]); }
+    $("hudDay").textContent=`Jour ${d.id}`;
+    $("hudLeft").textContent=`👥 ${d.customers}`;
+    $("hudInfo").textContent=d.certified?"✨ réserve certifiée":"";
+    $("certBadge").style.display=d.certified?"inline":"none";
+    $("btnCodex").style.display=this.upgrades.codex?"":"none";
+    $("hint").textContent=d.id===1?"1️⃣ deux ingrédients · 2️⃣ PRÉPARER · 3️⃣ toucher le client":"";
+    $("customers").innerHTML='<div class="cust empty"></div><div class="cust empty"></div><div class="cust empty"></div>';
+    $("shelf").innerHTML="";$("stagefx").innerHTML="";
+    this.renderCauldron();this.renderHand();
+    // stock initial
+    const startPollution=d.certified?{rot:0,mismatch:0,unlabeled:0}:d.pollution;
+    for(let k=0;k<6;k++) this.shelfAdd(makeIngredient(startPollution,d.certified?d.decay:d.decay));
+    show("s-game");
+    clearInterval(this._tick);
+    this._tick=setInterval(()=>this.tick(),100);
   },
 
-  startPatience(){
-    const total=this.level.patience; this.patLeft=total;
-    const bar=$("patienceBar"); bar.style.width="100%"; bar.classList.remove("low");
-    this.patTimer=setInterval(()=>{
-      this.patLeft-=.25;
-      const pct=Math.max(0,this.patLeft/total*100);
-      bar.style.width=pct+"%";
-      if(pct<30) bar.classList.add("low");
-      if(this.patLeft<=5 && Math.abs(this.patLeft%1)<.24) sfx.tick();
-      if(this.patLeft<=0){
-        clearInterval(this.patTimer);
-        this.fail("⏰ Trop tard, le client est parti !<br/><small>Lettre non traitée = lettre perdue.</small>");
+  tick(){
+    const s=this.state; if(!s||s.paused) return;
+    const d=s.day;
+    // fraîcheur
+    for(const ing of s.shelf){
+      const before=freshState(ing.fresh);
+      const decay=s.effects.has("rot")? ing.decay*0.25 : ing.decay;
+      ing.fresh=Math.max(0,ing.fresh-decay*0.1);
+      const after=freshState(ing.fresh);
+      if(before!==after) this.updateIngCard(ing); else this.updateFbar(ing);
+    }
+    // patience clients
+    s.customers.forEach((c,slot)=>{
+      if(!c||c.done) return;
+      c.patience-=0.1;
+      this.updateCust(slot);
+      if(c.patience<=0){ this.resolveCust(slot,false,"💢 parti·e !"); }
+    });
+    // arrivées clients
+    if(s.spawned<d.customers){
+      s.spawnT-=0.1;
+      if(s.spawnT<=0){
+        const free=s.customers.findIndex(c=>!c);
+        if(free>=0){ this.spawnCust(free); s.spawnT=d.spawnGap; }
+        else s.spawnT=1.5;
       }
-    },250);
+    }
+    // livraisons
+    s.deliverT-=0.1;
+    if(s.deliverT<=0 && s.shelf.length<=5 && s.spawned<d.customers){
+      s.deliverT=d.id>=3?16:20;
+      this.delivery();
+    }
+    // tickets (J4)
+    if(s.ticketQueue.length){
+      s.ticketT-=0.1;
+      if(s.ticketT<=0){ this.openTicket(s.ticketQueue.shift()); s.ticketT=26; }
+    }
+    // fin de journée
+    if(s.resolved>=d.customers){ clearInterval(this._tick); setTimeout(()=>this.dayEnd(),700); }
   },
 
-  /* ---- actions joueur ---- */
-  deliver(bin){
-    if(!this.cur) return;
-    const c=this.cur;
-    if(c.defect){ // défaut non corrigé
-      this.fail(`💥 Lettre perdue en route !<br/><small>${defectName(c.defect)} non traité${c.defect==="incomplete"?"e":"e"} — le facteur n'a pas pu livrer.</small>`);
+  /* ─── clients ─── */
+  spawnCust(slot){
+    const s=this.state,d=s.day;
+    s.spawned++;
+    const [face,cls]=rnd(FACES);
+    let target,orderHtml;
+    if(d.vague && !this.upgrades.codex){
+      const v=rnd(VAGUE); target=rnd(v.pool);
+      orderHtml=`« ${v.t} »`;
+    }else{
+      target=rnd(PKEYS);
+      const P=POTIONS[target];
+      orderHtml=`${P.e} <b>${P.n.split(" ").slice(-1)}</b><span class="rec">${P.recipe.map(k=>ING[k].e).join("+")}</span>`;
+    }
+    s.customers[slot]={face,cls,target,orderHtml,patience:d.patience,max:d.patience,done:false};
+    const el=$("customers").children[slot];
+    el.className="cust";el.style.transform="scale(.4)";
+    el.innerHTML=`<div class="face">${face}</div><div class="order">${orderHtml}</div><div class="hearts"></div><div class="react"></div>`;
+    el.onclick=()=>this.serve(slot);
+    requestAnimationFrame(()=>el.style.transform="scale(1)");
+    this.updateCust(slot);
+    $("hudLeft").textContent=`👥 ${d.customers-s.resolved}`;
+  },
+  updateCust(slot){
+    const c=this.state.customers[slot]; if(!c) return;
+    const el=$("customers").children[slot];
+    const ratio=c.patience/c.max;
+    const hearts="❤️".repeat(Math.max(0,Math.ceil(ratio*3)))+"🖤".repeat(3-Math.max(0,Math.ceil(ratio*3)));
+    el.querySelector(".hearts").textContent=hearts;
+    el.classList.toggle("urgent",ratio<.33&&!c.done);
+    el.classList.toggle("servable",!!this.state.hand&&!c.done);
+  },
+  resolveCust(slot,ok,emoji){
+    const s=this.state,c=s.customers[slot]; if(!c||c.done) return;
+    c.done=true;
+    const el=$("customers").children[slot];
+    const r=el.querySelector(".react"); if(r){r.textContent=emoji;r.classList.add("show");}
+    if(ok){s.served++;} else {s.lost++;sfx.bad();}
+    setTimeout(()=>{
+      s.customers[slot]=null;s.resolved++;
+      el.className="cust empty";el.innerHTML="";el.onclick=null;
+      $("hudLeft").textContent=`👥 ${Math.max(0,s.day.customers-s.resolved)}`;
+    },650);
+  },
+
+  /* ─── étagère ─── */
+  shelfAdd(ing){
+    const s=this.state;
+    if(s.shelf.length>=8) return;
+    s.shelf.push(ing);
+    const card=document.createElement("div");
+    card.id="ing"+ing.id;
+    card.onclick=(e)=>{ if(e.target.classList.contains("x")){this.trashIng(ing.id);}else this.toCauldron(ing.id); };
+    $("shelf").appendChild(card);
+    this.fillIngCard(ing,card);
+  },
+  fillIngCard(ing,card){
+    const st=freshState(ing.fresh);
+    const mism=ing.labeled&&ing.tagKind!==ing.kind;
+    card.className="ing "+st+(mism?" mismatch":"")+(ing.labeled?"":" unlabeled");
+    const em=ing.labeled?ING[ing.kind].e:"🎒";
+    const tag=ing.labeled?ING[ing.tagKind].n:"???";
+    card.innerHTML=`<div class="warn">⚠️</div><div class="flies">🪰</div><div class="em">${em}</div>
+      <div class="tag">${tag}</div><div class="fbar"><i style="width:${ing.fresh}%"></i></div><div class="x">✕</div>`;
+  },
+  updateIngCard(ing){const c=$("ing"+ing.id);if(c)this.fillIngCard(ing,c);},
+  updateFbar(ing){const c=$("ing"+ing.id);if(c){const b=c.querySelector(".fbar i");if(b)b.style.width=ing.fresh+"%";}},
+  trashIng(id){
+    const s=this.state,i=s.shelf.findIndex(x=>x.id===id); if(i<0)return;
+    s.shelf.splice(i,1);const c=$("ing"+id);
+    if(c){c.style.transition="all .25s";c.style.transform="scale(0) rotate(40deg)";setTimeout(()=>c.remove(),250);}
+    sfx.pick();floaty("🗑️","#aaa",20,52);
+  },
+
+  /* ─── chaudron ─── */
+  toCauldron(id){
+    const s=this.state;
+    if(s.cauldron.length>=2){toast("Le chaudron est plein !","bad",900);return;}
+    const i=s.shelf.findIndex(x=>x.id===id); if(i<0)return;
+    const ing=s.shelf.splice(i,1)[0];
+    s.cauldron.push(ing);
+    const c=$("ing"+id); if(c)c.remove();
+    sfx.pick();this.renderCauldron();
+  },
+  renderCauldron(){
+    const s=this.state;
+    document.querySelectorAll(".cslot").forEach((el,i)=>{
+      const ing=s.cauldron[i];
+      el.className="cslot"+(ing?" filled":"");
+      el.textContent=ing?(ing.labeled?ING[ing.kind].e:"🎒"):"";
+      el.onclick=ing?()=>{s.cauldron.splice(i,1);this.shelfAdd(ing);this.renderCauldron();}:null;
+    });
+  },
+  brew(){
+    const s=this.state; if(!s) return;
+    if(s.hand){toast("Servez d'abord la potion en main !","bad",1000);return;}
+    if(s.cauldron.length<2){toast("Il faut 2 ingrédients !","bad",900);return;}
+    const items=s.cauldron.splice(0,2);
+    this.renderCauldron();
+    $("cauldronEmoji").classList.remove("bubble");void $("cauldronEmoji").offsetWidth;$("cauldronEmoji").classList.add("bubble");
+    // incohérence : étiquette mensongère utilisée → explosion
+    if(items.some(x=>x.labeled&&x.tagKind!==x.kind)){
+      boomFx();this.addGold(-5,true);$("gold").textContent=this.gold;
+      floaty("-5 🪙","#e5484d",46,40);
+      toast("💥 L'étiquette mentait ! Le mélange a explosé.<br/><small>Étiquette ≠ contenu = incohérence.</small>","bad",1800);
       return;
     }
-    if(bin===c.answer){
-      this.stats.ok++; this.addCoins(100);
-      this.success(`📬 Livrée à ${CITIES[bin].label} ! +100 🪙`);
-    }else if(c.answer==="reject"){
-      this.fail(`💥 Lettre perdue !<br/><small>Cette lettre était impossible à livrer : il fallait la retourner à l'expéditeur.</small>`);
+    sfx.brew();
+    // fraîcheur
+    if(items.some(x=>freshState(x.fresh)==="rot")){
+      s.hand={type:"ratee",n:"Bouillie infecte",e:"🤢",glow:"#6b7a2c"};
     }else{
-      this.fail(`💥 Mauvaise ville !<br/><small>Elle est partie à ${CITIES[bin].label}… puis a fini au rebut.</small>`);
+      // complétude : sac sans étiquette → contenu aléatoire
+      const contents=items.map(x=>x.labeled?x.kind:rnd(KINDS)).sort();
+      const match=PKEYS.find(p=>{const r=[...POTIONS[p].recipe].sort();return r[0]===contents[0]&&r[1]===contents[1];});
+      s.hand=match?{type:match,...POTIONS[match]}:{type:"douteuse",n:"Mixture douteuse",e:"❓",glow:"#8a80a5"};
     }
+    this.renderHand();
+    this.state.customers.forEach((c,i)=>this.updateCust(i));
   },
-  reject(){
-    if(!this.cur) return;
-    if(this.cur.answer==="reject"){
-      this.stats.rejOk++; this.addCoins(50);
-      this.success("↩️ Retour expéditeur justifié ! +50 🪙<br/><small>Refuser une donnée non conforme, c'est aussi de la gouvernance.</small>");
-    }else{
-      this.fail(`🙅 Le client est furieux !<br/><small>Cette lettre était livrable${this.level.ref?" (vérifiez le référentiel !)":""}.</small>`);
-    }
+  renderHand(){
+    const h=$("hand"),p=this.state?this.state.hand:null;
+    if(p){h.className="has";h.style.setProperty("--pglow",p.glow);
+      h.innerHTML=`<div class="pot">${p.e}</div><div class="pn">${p.n}</div>`;
+      $("btnTrashHand").style.display="";}
+    else{h.className="";h.innerHTML="";$("btnTrashHand").style.display="none";}
   },
-  applyControl(type){
-    if(!this.cur) return;
-    const c=this.cur;
-    if(c.defect===type){
-      Object.assign(c,c.fix||{});
-      c.defect=null; c.stale=false; c._corrected=true;
-      this.renderLetter();
-      ["fCp","fCity","fStreet"].forEach(id=>{ if(c.fix&&Object.keys(c.fix).some(k=>({cp:"fCp",city:"fCity",street:"fStreet"}[k]===id))) $(id).classList.add("corrected"); });
+  trashHand(){
+    const s=this.state; if(!s||!s.hand)return;
+    s.hand=null;this.renderHand();sfx.pick();floaty("🗑️","#aaa",72,50);
+    s.customers.forEach((c,i)=>this.updateCust(i));
+  },
+  serve(slot){
+    const s=this.state,c=s.customers[slot];
+    if(!c||c.done)return;
+    if(!s.hand){toast("Préparez d'abord une potion !","bad",900);return;}
+    const p=s.hand;s.hand=null;this.renderHand();
+    if(p.type==="ratee"){
+      this.addGold(-5,true);$("gold").textContent=this.gold;
+      floaty("-5 🪙","#e5484d",30+slot*25,18);
+      this.resolveCust(slot,false,"🤮");
+      toast("🤮 Ingrédient pourri = potion pourrie !","bad",1400);
+    }else if(p.type==="douteuse"){
+      this.resolveCust(slot,false,"🤨");
+      toast("🤨 « C'est quoi, ÇA ? » Mauvais mélange…","bad",1300);
+    }else if(p.type===c.target){
+      const tip=c.patience/c.max>.6?5:0;
+      this.addGold(15+tip);
+      floaty("+"+(15+tip)+" 🪙","#f2b418",30+slot*25,18);
       sfx.good();
-      this.toast(`✅ ${defectName(type)} détecté${type==="incomplete"?"e":"e"} et corrigé via le référentiel !<br/><small>Vous pouvez trier la lettre.</small>`,"good",1600);
-      if(c.ticketAfter && !c._taDone){ c._taDone=true; setTimeout(()=>this.openTicket(c.ticketAfter),1700); }
+      this.resolveCust(slot,true,"😍");
     }else{
-      this.addCoins(-20); sfx.bad();
-      $("envelope").classList.add("shake");
-      this.toast(`🔍 Contrôle « ${defectName(type)} » : rien détecté. −20 🪙<br/><small>${c.defect?"Un autre défaut se cache…":"Cette lettre est peut-être déjà propre ?"}</small>`,"bad",1600);
+      this.resolveCust(slot,false,"😡");
+      toast(s.day.vague&&!this.upgrades.codex
+        ?"😡 « Pas CELLE-LÀ ! » … mais comment savoir ?<br/><small>Commande floue = roulette.</small>"
+        :"😡 Ce n'est pas ce qui était commandé !","bad",1400);
+    }
+    s.customers.forEach((x,i)=>this.updateCust(i));
+  },
+
+  /* ─── livraisons & inspection ─── */
+  delivery(){
+    const s=this.state,d=s.day;
+    const pollution=d.certified?{rot:0,mismatch:0,unlabeled:0}:{...d.pollution};
+    if(s.effects.has("unlabeled"))pollution.unlabeled=0;
+    if(s.effects.has("mismatch"))pollution.mismatch=0;
+    if(s.effects.has("rot"))pollution.rot=0;
+    const items=[0,1,2].map(()=>makeIngredient(pollution,d.decay));
+    if(this.upgrades.inspect){
+      s.paused=true;
+      s._delivery=items.map(x=>({ing:x,acc:true}));
+      const list=$("insList");list.innerHTML="";
+      s._delivery.forEach((row,i)=>{
+        const ing=row.ing,st=freshState(ing.fresh);
+        const em=ing.labeled?ING[ing.kind].e:"🎒";
+        const tag=ing.labeled?ING[ing.tagKind].n:"???";
+        const flags=[];
+        if(st!=="fresh")flags.push(st==="rot"?"🪰 pourri":"🥀 flétri");
+        if(!ing.labeled)flags.push("🏷️ sans étiquette");
+        const div=document.createElement("div");
+        div.className="insrow acc";
+        div.innerHTML=`<div class="em" style="${st==="rot"?"filter:sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.65)":st==="wilt"?"filter:grayscale(.6)":""}">${em}${st==="rot"?'<span class="fl">🪰</span>':""}</div>
+          <div class="nm"><b>Étiquette : ${tag}</b><span>${flags.length?flags.join(" · "):"aspect correct"}</span></div>
+          <div class="tg"><button class="insbtn ok">✓</button><button class="insbtn no">✗</button></div>`;
+        div.querySelector(".ok").onclick=()=>{row.acc=true;div.className="insrow acc";sfx.pick();};
+        div.querySelector(".no").onclick=()=>{row.acc=false;div.className="insrow ref";sfx.pick();};
+        list.appendChild(div);
+      });
+      $("m-inspect").classList.add("open");
+    }else{
+      items.forEach(x=>this.shelfAdd(x));
+      floaty("📦 livraison !","#f2b418",38,30);
     }
   },
-
-  success(msg){
-    clearInterval(this.patTimer);
-    sfx.good(); sfx.coin();
-    $("envelope").classList.add("out-good");
-    this.toast(msg,"good",1300);
-    const cur=this.cur; this.cur=null;
-    setTimeout(()=>this.nextLetter(),1350);
-  },
-  fail(msg){
-    clearInterval(this.patTimer);
-    this.stats.ko++; this.addCoins(-50);
-    sfx.bad();
-    $("envelope").classList.add("out-bad");
-    this.toast(msg+"<br/><small>−50 🪙</small>","bad",1900);
-    this.cur=null;
-    setTimeout(()=>this.nextLetter(),1950);
-  },
-  toast(msg,cls,dur){
-    const t=$("toast");
-    t.innerHTML=msg; t.className="show "+(cls||"");
-    clearTimeout(t._h);
-    t._h=setTimeout(()=>t.classList.remove("show"),dur||1500);
-  },
-  addCoins(n){
-    this.coins=Math.max(0,this.coins+n);
-    $("coins").textContent=this.coins.toLocaleString("fr-FR");
+  closeInspection(){
+    const s=this.state;
+    $("m-inspect").classList.remove("open");
+    let acc=0,ref=0;
+    (s._delivery||[]).forEach(r=>{ if(r.acc){this.shelfAdd(r.ing);acc++;} else ref++; });
+    s._delivery=null;s.paused=false;
+    if(ref)floaty(`↩️ ${ref} refusé${ref>1?"s":""}`,"#e5484d",34,32);
+    if(acc)floaty(`📦 +${acc}`,"#2fbf71",64,32);
   },
 
-  /* ---- référentiel ---- */
-  openRef(){
-    const list=$("refList"); list.innerHTML="";
-    const cur=this.cur;
-    REFERENTIEL.forEach(r=>{
-      const hl=cur && refByName(cur.name)===r;
-      list.insertAdjacentHTML("beforeend",`
-        <div class="refrow ${hl?"hl":""}">
-          <b>${r.name}</b>
-          <span class="addr">${r.street}<br/>${r.cp} ${r.city}${r.moved?`<span class="moved">${r.moved}</span>`:""}</span>
-        </div>`);
-    });
-    $("modal-ref").classList.add("open");
+  /* ─── codex ─── */
+  openCodex(){
+    const list=$("codexList");list.innerHTML="";
+    PKEYS.forEach(k=>{const P=POTIONS[k];
+      list.insertAdjacentHTML("beforeend",`<div class="recrow"><div class="pi">${P.e}</div><b>${P.n}</b>
+        <div class="formula">${P.recipe.map(x=>ING[x].e).join(" + ")}</div></div>`);});
+    this.state.paused=true;
+    $("m-codex").classList.add("open");
   },
 
-  /* ---- tickets (niveau 4) ---- */
-  openTicket(tid){
-    clearInterval(this.patTimer);
-    const T=TICKETS[tid];
+  /* ─── tickets ─── */
+  openTicket(T){
+    const s=this.state;s.paused=true;
     $("ticketDesc").innerHTML=T.desc;
-    $("ticketFeedback").textContent="";
-    const box=$("ticketRoles"); box.innerHTML="";
+    $("ticketFb").textContent="";
+    const box=$("ticketRoles");box.innerHTML="";
     ROLES.forEach(r=>{
       const el=document.createElement("div");
       el.className="rolecard";
-      el.innerHTML=`<div class="ric">${r.ic}</div><div><b>${r.name}</b><span>${r.desc}</span></div>`;
+      el.innerHTML=`<div class="ric">${r.ic}</div><b>${r.name}</b><span>${r.desc}</span>`;
       el.onclick=()=>{
         if(r.id===T.answer){
-          sfx.good(); sfx.coin();
-          this.addCoins(T.bonus||150);
-          if(T.effect) this.resolvedDefects.add(T.effect);
-          $("modal-ticket").classList.remove("open");
-          this.toast(T.success+`<br/><small>+${T.bonus||150} 🪙</small>`,"good",3400);
-          setTimeout(()=>{ if(this.cur){this.renderLetter();this.startPatience();} else this.nextLetter(); },3450);
+          sfx.good();this.addGold(T.bonus||25);
+          if(T.effect){
+            s.effects.add(T.effect);
+            if(T.effect==="unlabeled")s.shelf.forEach(x=>{if(!x.labeled){x.labeled=true;x.tagKind=x.kind;this.updateIngCard(x);}});
+            if(T.effect==="mismatch")s.shelf.forEach(x=>{if(x.tagKind!==x.kind){x.tagKind=x.kind;this.updateIngCard(x);}});
+          }
+          $("m-ticket").classList.remove("open");s.paused=false;
+          toast(T.ok,"good",3000);
         }else{
-          sfx.bad(); this.addCoins(-30);
-          el.classList.add("wrong");
-          $("ticketFeedback").innerHTML=T.wrong[r.id]+" <b>(−30 🪙)</b>";
-          setTimeout(()=>el.classList.remove("wrong"),600);
+          sfx.bad();el.classList.add("wrong");
+          $("ticketFb").innerHTML=T.wrong[r.id];
+          setTimeout(()=>el.classList.remove("wrong"),550);
         }
       };
       box.appendChild(el);
     });
-    $("modal-ticket").classList.add("open");
+    $("m-ticket").classList.add("open");
   },
 
-  /* ---- fin de niveau ---- */
-  endLevel(){
-    clearInterval(this.patTimer);
-    const s=this.stats, L=this.level;
-    const handled=s.ok+s.rejOk;
-    const pct=Math.round(handled/s.total*100);
-    this.results[this.li]={pct};
-    if(this.li+1===this.unlocked && this.unlocked<LEVELS.length) this.unlocked++;
-    const gained=this.coins-s.coinsStart;
+  /* ─── fin de journée + boutique ─── */
+  dayEnd(){
+    const s=this.state,d=s.day;
+    this.results[d.id]={served:s.served,lost:s.lost};
+    if(d.id>=this.maxDay&&this.maxDay<DAYS.length)this.maxDay=d.id+1;
+    const gained=this.gold-s.goldStart;
     sfx.fanfare();
-    const last=this.li===LEVELS.length-1;
-    $("endContent").innerHTML=`
-      <div class="hero" style="padding-top:10px">
-        <div class="logo">${pct>=80?"🏆":pct>=50?"👏":"😅"}</div>
-        <h2 style="font-size:24px">Niveau ${L.id} terminé !</h2>
-        <div class="stars-big">${stars(pct)}</div>
+    const pct=Math.round(s.served/d.customers*100);
+    let shopHtml="";
+    if(d.shop&&!this.upgrades[d.shop.key]){
+      const sh=d.shop;
+      shopHtml=`
+        <p style="text-align:center;margin-top:16px;font-size:12px;font-weight:800;color:var(--parch-dim);letter-spacing:.06em">— 🛒 LA BOUTIQUE DE LA GUILDE —</p>
+        <div class="shopcard">
+          <div class="si">${sh.ic}</div>
+          <div style="flex:1"><b>${sh.name}</b><p>${sh.desc}</p><div class="price">Prix : ${sh.price} 🪙 ${this.gold<sh.price?"(la guilde complète la différence)":""}</div></div>
+        </div>
+        <button class="btn big gold" style="margin-top:12px" onclick="G.buy('${sh.key}',${sh.price},${s.di})">ACHETER & CONTINUER →</button>`;
+    }else{
+      shopHtml=`<button class="btn big gold" style="margin-top:16px" onclick="G.startDay(${s.di+1})">JOUR SUIVANT →</button>`;
+    }
+    $("endBox").innerHTML=`
+      <div class="hero" style="padding-top:8px">
+        <div class="logo">${pct>=70?"🌟":pct>=40?"😮‍💨":"💀"}</div>
+        <h2 style="font-size:23px">Jour ${d.id} terminé</h2>
       </div>
-      <div class="bigscore">
-        <div class="scorebox good"><div class="n">${s.ok}</div><div class="l">livrées</div></div>
-        <div class="scorebox mid"><div class="n">${s.rejOk}</div><div class="l">refus justifiés</div></div>
-        <div class="scorebox bad"><div class="n">${s.ko}</div><div class="l">perdues</div></div>
-        <div class="scorebox mid"><div class="n">${gained>=0?"+":""}${gained}</div><div class="l">🪙 gagnées</div></div>
+      <div class="scores">
+        <div class="sc g"><div class="n">${s.served}</div><div class="l">servis</div></div>
+        <div class="sc b"><div class="n">${s.lost}</div><div class="l">perdus</div></div>
+        <div class="sc o"><div class="n">${gained>=0?"+":""}${gained}</div><div class="l">🪙</div></div>
       </div>
-      ${L.id===1?`<div class="card" style="border-color:var(--error);background:var(--error-container)">
-        <h3 style="color:var(--error)">😤 Frustrant, non ?</h3>
-        <p>C'était voulu : sur ${s.total} lettres, <b>seules ${L.maxDeliverable} étaient réellement triables</b>, même pour un facteur parfait. <b>Le problème n'était pas vous — c'étaient les données.</b></p></div>`:""}
-      <div class="lesson"><h4>💡 Ce qu'il faut retenir</h4><p>${L.lesson.what}</p></div>
-      <div class="bridge"><h4>🏢 Et dans votre entreprise ?</h4><p>${L.lesson.bridge}</p></div>
-      ${last
-        ?`<button class="btn big green" style="margin-top:16px" onclick="game.final()">🏁 VOIR LE BILAN FINAL</button>`
-        :`<button class="btn big" style="margin-top:16px" onclick="game.start(${this.li+1})">NIVEAU SUIVANT →</button>`}
-      <button class="btn big ghost" style="margin-top:10px" onclick="game.start(${this.li})">↻ Rejouer ce niveau</button>
-      <button class="btn big ghost" style="margin-top:10px" onclick="game.renderHome()">🏠 Accueil</button>`;
-    show("screen-end");
+      ${d.id===1?`<div class="lessonline" style="border-color:var(--red)">💀 Ce n'était pas vous, c'étaient les ingrédients : commandes floues + livraisons pourries = échec assuré.</div>`:""}
+      <div class="lessonline">${d.lesson}</div>
+      ${shopHtml}
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.startDay(${s.di})">↻ Rejouer ce jour</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">🏠 Menu</button>`;
+    this.state=null;
+    show("s-end");
+  },
+  buy(key,price,di){
+    this.upgrades[key]=true;
+    this.addGold(-price,true);$("gold").textContent=this.gold;
+    sfx.coin();
+    this.startDay(di+1);
   },
 
-  /* ---- écran final ---- */
+  /* ─── LE GOLEM (finale IA) ─── */
+  golemShow(){
+    $("chipDay").textContent="J6";
+    show("s-golem");
+    const T=$("golemTitle"),body=$("golemBody"),shelfEl=$("golemShelf"),out=$("golemOut"),
+          stamp=$("golemStamp"),cta=$("golemCta"),sat=$("satBar");
+    body.className="";out.innerHTML="";stamp.className="";stamp.innerHTML="";
+    sat.style.width="50%";sat.style.background="var(--emerald)";
+    cta.style.display="";cta.textContent="⚡ ACTIVER LE GOLEM";
+    T.innerHTML="Le Golem Alchimiste apprend de vos étagères et brasse <b>tout seul</b>.<br/>Premier test : sur <b style='color:var(--red)'>l'ancienne réserve</b> (avant gouvernance)…";
+    const dirty=["🎒","🐉","🍄","🌸","💧","🌿"];
+    shelfEl.innerHTML=dirty.map(e=>`<div class="gi dirty">${e}</div>`).join("");
+    let sv=50;
+    const step=(fn,ms)=>new Promise(r=>setTimeout(()=>{fn();r();},ms));
+    cta.onclick=async()=>{
+      cta.style.display="none";
+      T.innerHTML="🤖 Le Golem brasse à pleine vitesse…";
+      const fails=["🤢","💥","❓","🤢","💥"];
+      for(const f of fails){
+        await step(()=>{
+          out.insertAdjacentHTML("beforeend",`<div class="gpot bad">${f}</div>`);
+          sv=Math.max(4,sv-9);sat.style.width=sv+"%";sat.style.background="var(--red)";
+          if(f==="💥"){$("s-golem").classList.add("shake");setTimeout(()=>$("s-golem").classList.remove("shake"),450);sfx.boom();}
+          else sfx.bad();
+        },1100);
+      }
+      await step(()=>{
+        body.className="sick";
+        T.innerHTML="Le Golem n'a <b>rien jugé</b>. Il a <b>tout reproduit</b> — plus vite que vous.";
+        stamp.className="bad show";stamp.innerHTML="DONNÉES POURRIES<br/>→ POTIONS POURRIES";
+        sfx.bad();
+      },700);
+      await step(()=>{
+        cta.style.display="";cta.textContent="✨ BRANCHER SUR LA RÉSERVE CERTIFIÉE";
+        cta.onclick=()=>this.golemClean();
+      },1400);
+    };
+  },
+  golemClean(){
+    const T=$("golemTitle"),body=$("golemBody"),shelfEl=$("golemShelf"),out=$("golemOut"),
+          stamp=$("golemStamp"),cta=$("golemCta"),sat=$("satBar");
+    cta.style.display="none";out.innerHTML="";stamp.className="";
+    body.className="";
+    shelfEl.innerHTML=["🌸","💧","🐉","🍄","⭐","🌿"].map(e=>`<div class="gi clean">${e}</div>`).join("");
+    T.innerHTML="Même golem. Mêmes recettes. Seules <b style='color:var(--emerald)'>les données</b> ont changé…";
+    let sv=15;$("satBar").style.width=sv+"%";
+    const goods=["❤️","💪","👻","❤️","💪"];
+    let i=0;
+    const iv=setInterval(()=>{
+      if(i>=goods.length){
+        clearInterval(iv);
+        stamp.className="good show";stamp.innerHTML="DONNÉES SAINES<br/>→ IA FIABLE";
+        sfx.fanfare();confetti();
+        setTimeout(()=>{
+          cta.style.display="";cta.textContent="🏁 VOIR LE BILAN";
+          cta.onclick=()=>this.final();
+        },1200);
+        return;
+      }
+      out.insertAdjacentHTML("beforeend",`<div class="gpot good">${goods[i]}</div>`);
+      sv=Math.min(100,sv+17);sat.style.width=sv+"%";sat.style.background="var(--emerald)";
+      sfx.good();this.addGold(15);
+      i++;
+    },900);
+  },
+
+  /* ─── bilan final ─── */
   final(){
-    $("chipLvl").textContent="🏆";
-    sfx.fanfare();
-    confetti();
-    $("finalContent").innerHTML=`
-      <div class="hero" style="padding-top:10px">
+    this.results[6]={served:5,lost:0};this.maxDay=6;
+    $("chipDay").textContent="🏆";
+    $("finalBox").innerHTML=`
+      <div class="hero" style="padding-top:8px">
         <div class="logo">🏆</div>
-        <h2 style="font-size:26px">Bureau de poste sauvé !</h2>
-        <p class="tag">Total : <b>${this.coins.toLocaleString("fr-FR")} 🪙</b></p>
+        <h2 style="font-size:24px">Échoppe légendaire !</h2>
+        <p class="tag">Trésor final : <b style="color:var(--gold)">${this.gold} 🪙</b></p>
+      </div>
+      <div class="shitin">
+        <div class="l1">« SHIT IN, SHIT OUT »</div>
+        <div class="l2">Votre IA ne sera jamais meilleure que vos données.<br/>Le Golem ne juge pas — il reproduit, <b>à grande échelle</b>.</div>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><div class="pi">📖</div><b>Définitions</b><span>Codex = glossaire métier : un mot, un sens</span></div>
+        <div class="pillar"><div class="pi">🔍</div><b>Qualité</b><span>🧩 complétude · 🕐 fraîcheur · ⚖️ cohérence, contrôlées à l'entrée</span></div>
+        <div class="pillar"><div class="pi">🏰</div><b>Rôles</b><span>signaler → définir → implémenter → décider → arbitrer</span></div>
+        <div class="pillar"><div class="pi">🤖</div><b>IA</b><span>elle amplifie vos données — bonnes ou mauvaises</span></div>
       </div>
       <div class="card">
-        <h3>🗺️ Du bureau de poste… à votre entreprise</h3>
-        <table class="map">
-          <tr class="hd"><td>Dans le jeu</td><td>Chez vous</td></tr>
-          <tr><td>✉️ Les lettres</td><td>Commandes, clients, factures, dossiers patients…</td></tr>
-          <tr><td>📖 Le référentiel d'adresses</td><td>Référentiels maîtres / MDM, glossaire métier</td></tr>
-          <tr><td>📏 « Adresse valide = 4 champs »</td><td>Définitions et règles de gestion partagées</td></tr>
-          <tr><td>🧩 🕐 ⚖️ Les 3 contrôles</td><td>Contrôles qualité : complétude, fraîcheur, cohérence…</td></tr>
-          <tr><td>💥 Les lettres perdues</td><td>Commandes non facturées, relances impossibles, décisions faussées</td></tr>
-          <tr><td>🎫 Les tickets</td><td>Processus de remontée des incidents de qualité de données</td></tr>
-        </table>
+        <h3>❓ Et chez vous ?</h3>
+        <p style="font-size:13.5px">1. Quels sont vos ingrédients pourris — et qui les voit passer ?<br/><br/>
+        2. Où est votre Codex, et qui le tient à jour ?<br/><br/>
+        3. À qui donnerez-vous vos étagères… le jour où vous branchez l'IA ?</p>
       </div>
-      <div class="card">
-        <h3>🧑‍🤝‍🧑 Les rôles, en une phrase</h3>
-        <ul>
-          <li>🙋 <b>Consommateur</b> — utilise la donnée et signale les problèmes ;</li>
-          <li>📐 <b>Data Steward métier</b> — définit et documente les règles ;</li>
-          <li>🔧 <b>Data Steward IT</b> — implémente les contrôles, répare les flux ;</li>
-          <li>👑 <b>Data Owner</b> — décide pour son jeu de données (règles, accès) ;</li>
-          <li>🏛️ <b>Domain Owner</b> — arbitre entre domaines.</li>
-        </ul>
-      </div>
-      <div class="bridge">
-        <h4>❓ Trois questions pour ouvrir le débat</h4>
-        <ul>
-          <li>Quelles sont les « lettres perdues » de votre organisation ?</li>
-          <li>Où est votre « référentiel d'adresses » — et qui le maintient ?</li>
-          <li>Qui joue aujourd'hui chacun des 5 rôles… et qui devrait ?</li>
-        </ul>
-      </div>
-      <button class="btn big" style="margin-top:16px" onclick="game.replay()">↻ REJOUER</button>`;
-    show("screen-final");
+      <button class="btn big gold" style="margin-top:14px" onclick="G.replay()">↻ REJOUER</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">🏠 Menu</button>`;
+    show("s-final");
   },
   replay(){
-    this.coins=0; this.addCoins(0);
-    this.results=[]; this.resolvedDefects.clear();
-    this.renderHome();
-  }
+    this.gold=0;$("gold").textContent=0;
+    this.upgrades={codex:false,inspect:false,guild:false,golem:false};
+    this.results={};this.maxDay=1;
+    this.home();
+  },
 };
 
-function defectName(d){return {incomplete:"Complétude",obsolete:"Fraîcheur",incoherent:"Cohérence"}[d]||d;}
-function stars(pct){return pct>=90?"⭐⭐⭐":pct>=65?"⭐⭐":pct>=35?"⭐":"—";}
-function confetti(){
-  const colors=["#ff9d00","#2e5bff","#f9e500","#ba1a1a","#1e7d32","#885200"];
-  for(let i=0;i<50;i++){
-    const c=document.createElement("div");
-    c.className="confetto";
-    c.style.left=Math.random()*100+"%";
-    c.style.background=colors[Math.floor(Math.random()*colors.length)];
-    c.style.animationDuration=(2+Math.random()*2.5)+"s";
-    c.style.animationDelay=(Math.random()*1.2)+"s";
-    $("particles").appendChild(c);
-    setTimeout(()=>c.remove(),5500);
-  }
-}
-
-game.renderHome();
+G.home();
 </script>
 </body>
 </html>

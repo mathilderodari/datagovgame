@@ -1,40 +1,47 @@
-# 📬 Postal Panic — Le jeu de la gouvernance des données
+# ⚗️ Potion Panic — l'Échoppe de l'Alchimiste
 
-Un serious game de sensibilisation à la **gouvernance des données**, sous la forme d'un jeu de gestion de bureau de poste (style *Cooking Fever*). Conçu pour être utilisé en atelier client par un·e consultant·e data & IA.
+Un serious game de sensibilisation à la **gouvernance des données**, façon jeu de gestion temps réel (style *Cooking Fever*) dans un univers héroïque-fantastique. Conçu pour être utilisé en atelier client par un·e consultant·e data & IA — en particulier auprès de clients qui veulent « faire de l'IA » : la partie se conclut sur une démonstration visuelle de **« shit in, shit out »**.
 
 ## 🎮 Jouer
 
-Le jeu est un unique fichier `index.html`, sans dépendance ni serveur : il suffit de l'ouvrir dans un navigateur (mobile ou desktop).
+Le jeu est un unique fichier `index.html`, sans dépendance ni serveur : il suffit de l'ouvrir dans un navigateur (idéalement mobile ou fenêtre étroite, format portrait).
 
 Pour le partager par lien, activez **GitHub Pages** sur ce dépôt :
 *Settings → Pages → Deploy from a branch → `main` / root*. Le jeu sera accessible à l'adresse `https://<votre-compte>.github.io/datagovgame/`.
 
-## 🎯 Objectifs pédagogiques
+## 🧪 Le principe
 
-Le joueur incarne le nouveau responsable d'un bureau de poste et découvre, niveau après niveau, pourquoi la gouvernance des données change tout :
+Vous tenez une échoppe de potions ; les **ingrédients sont vos données**. En temps réel, les aventuriers commandent (patience limitée ❤️), les livraisons arrivent, et les problèmes de données se **voient** au lieu de se lire :
 
-| Niveau | Titre | Concept illustré |
+- 🪰 les ingrédients **pourrissent** sous vos yeux (fraîcheur) ;
+- 🎒 les sacs « ??? » sans étiquette ont un contenu aléatoire (complétude) ;
+- ⚠️ les étiquettes mensongères font **exploser** le chaudron (cohérence) ;
+- 🤷 sans Codex, « un élixir ! » peut désigner trois potions (définitions).
+
+## 📅 La progression (6 journées, ~20 min)
+
+| Jour | Titre | Ce qu'on apprend |
 |---|---|---|
-| 1 | 🌪️ Le grand chaos | Sans définitions ni référentiel, les données sont inexploitables — l'échec est *par design* |
-| 2 | 📖 Le référentiel | Définitions partagées + source de vérité unique (glossaire métier, MDM) |
-| 3 | 🔬 Les contrôles qualité | Dimensions de la qualité : **complétude**, **fraîcheur**, **cohérence** |
-| 4 | 🧑‍🤝‍🧑 L'équipe gouvernance | Rôles : consommateur, data steward métier, data steward IT, data owner, domain owner — corriger à la source plutôt que réparer en boucle |
+| 1 | 🌪️ Le Chaos | Sans gouvernance, l'échec est *par design* — ce ne sont pas les joueurs, ce sont les données |
+| 2 | 📖 Le Codex | Les définitions partagées (glossaire métier) rendent les commandes univoques |
+| 3 | 🔍 L'Inspection | Contrôler la qualité **à l'entrée** : complétude, fraîcheur, cohérence |
+| 4 | 🏰 La Guilde | Les rôles : signaler (consommateur), définir (steward métier), réparer (steward IT), décider (data owner), arbitrer (domain owner). Bien routé, un problème disparaît **à la source** |
+| 5 | ⚡ Le Grand Rush | La gouvernance permet le passage à l'échelle |
+| 6 | 🤖 Le Golem | L'IA branchée sur les étagères : données pourries → potions pourries ; données saines → IA fiable |
 
-Chaque fin de niveau propose un écran « Ce qu'il faut retenir » + « Et dans votre entreprise ? » pour faire le pont avec le quotidien des participants. L'écran final récapitule la transposition jeu ↔ entreprise et propose trois questions d'ouverture pour le débrief.
-
-Durée d'une partie complète : **15 à 20 minutes**.
+Entre les journées, la **boutique de la guilde** vend les briques de gouvernance (Codex, Poste d'inspection, Charte, Golem) : la gouvernance s'achète et se constate, elle ne se subit pas.
 
 ## 🗂️ Contenu du dépôt
 
-- `index.html` — le jeu complet (HTML/CSS/JS vanilla, design system « Vivid Express »)
-- `GUIDE_ANIMATION.md` — guide d'animation pour le débrief en atelier
+- `index.html` — le jeu complet (HTML/CSS/JS vanilla, aucun asset externe requis)
+- `GUIDE_ANIMATION.md` — guide d'animation : déroulé d'atelier, questions de débrief par journée, tables de transposition jeu ↔ entreprise
 
 ## 🛠️ Personnalisation
 
-Tout le contenu pédagogique est dans `index.html`, en tête de la balise `<script>` :
+Tout le contenu est dans `index.html`, en tête de la balise `<script>` :
 
-- `REFERENTIEL` — les adresses de référence
-- `LEVELS` — les lettres, dialogues, textes d'intro et de leçon de chaque niveau
-- `TICKETS` / `ROLES` — les incidents du niveau 4 et les définitions des rôles
+- `ING` / `POTIONS` — ingrédients et recettes
+- `DAYS` — les 6 journées (difficulté, pollution des livraisons, leçons, boutique)
+- `TICKETS` / `ROLES` — les incidents du jour 4 et les définitions des rôles
 
-Les couleurs et styles suivent le design system défini dans les variables CSS `:root` en tête du fichier.
+Les couleurs suivent les variables CSS `:root` en tête du fichier (palette fantasy violet/or/émeraude, style « juicy » tactile).

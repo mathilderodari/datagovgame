@@ -1,72 +1,91 @@
-# 🎓 Guide d'animation — Postal Panic
+# 🎓 Guide d'animation — Potion Panic
 
-Ce guide accompagne l'utilisation du jeu en atelier de sensibilisation à la gouvernance des données (30 à 60 min selon le format).
+Ce guide accompagne l'utilisation du jeu en atelier de sensibilisation à la gouvernance des données (30 à 60 min selon le format). Cible privilégiée : des clients qui veulent « faire de l'IA » — le jeu se conclut sur **shit in, shit out**.
+
+## Le principe
+
+Les participants tiennent une échoppe de potions : les **ingrédients sont leurs données**. Le jeu montre — sans jamais le dire — que servir les clients est impossible tant que les ingrédients sont pourris, mal étiquetés ou incomplets… et que la solution n'est pas de « travailler plus » mais de gouverner : définitions, contrôles, rôles. La 6ᵉ journée branche une IA (le Golem) sur les étagères, et démontre visuellement qu'elle **reproduit** la qualité des données, en pire, car à grande échelle.
+
+Dans le jeu, le texte est réduit au minimum (une phrase par fin de journée) : **le débrief, c'est vous**. Ce guide contient tout ce que le jeu ne dit pas.
 
 ## Format recommandé
 
 | Séquence | Durée | Contenu |
 |---|---|---|
-| Cadrage | 5 min | « Vous reprenez un bureau de poste. Votre seul travail : livrer les lettres. » Ne pas dévoiler le lien avec la data ! |
-| Jeu — Niveau 1 | 5 min | Laisser les participants jouer (individuellement ou en binômes) et **échouer** |
-| Mini-débrief | 5 min | Recueillir la frustration à chaud (voir questions ci-dessous) |
-| Jeu — Niveaux 2 à 4 | 12 min | Progression : référentiel → qualité → rôles |
-| Débrief final | 10-25 min | Transposer à l'organisation des participants |
+| Cadrage | 3 min | « Vous héritez d'une échoppe. Servez les aventuriers. » Ne pas dévoiler le lien avec la data ! |
+| Jour 1 | 4 min | Laisser jouer — et **échouer**. La frustration est le matériau du débrief |
+| Mini-débrief | 5 min | Recueillir le vécu à chaud (voir Jour 1 ci-dessous) |
+| Jours 2 à 5 | 10 min | La gouvernance s'achète brique par brique dans la boutique |
+| Jour 6 : le Golem | 3 min | Le moment IA — laisser l'écran parler |
+| Débrief final | 10-30 min | Transposer à l'organisation des participants |
 
-Astuce : faire jouer en **binômes sur un seul écran** génère de la discussion (« mais non, renvoie-la ! ») qui alimente le débrief.
+Astuce : faire jouer en **binômes sur un seul écran** (téléphone ou navigateur) génère de la discussion (« jette-le, il est pourri ! ») qui alimente le débrief.
 
-## Débrief après le niveau 1 — la frustration est le message
+## Jour 1 — Le Chaos : la frustration est le message
 
-Questions à poser :
-- « Qu'avez-vous ressenti ? » (frustration, injustice, hasard)
-- « Était-ce un problème de compétence de votre part ? » → Non : **sur 10 lettres, seules 5 étaient objectivement triables**. Le jeu est truqué, comme le quotidien d'une équipe qui travaille avec de mauvaises données.
-- « À quoi ressemble cette situation dans votre quotidien ? » (fichiers Excel divergents, doublons clients, reporting contesté en comité…)
+Ce qui arrive aux joueurs (tout est voulu) :
+- commandes floues (« un élixir ! ») : sans recettes écrites, servir = roulette ;
+- sacs « ??? » sans étiquette : contenu aléatoire ;
+- étiquettes mensongères ⚠️ : la potion **explose** ;
+- tout pourrit à vue d'œil 🪰.
 
-Message clé : **quand les données sont mauvaises, les gens compensent en travaillant plus — et échouent quand même.**
+Questions de débrief :
+- « Qu'avez-vous ressenti ? Était-ce un problème d'habileté ? » → Non : les ingrédients étaient le problème.
+- « Dans votre quotidien, quels sont vos sacs "???", vos étiquettes mensongères, vos ingrédients périmés ? » (champs vides, codifications divergentes, fichiers plus mis à jour…)
 
-## Débrief après le niveau 2 — définitions et référentiel
+Message clé : **quand les données sont mauvaises, les équipes compensent en travaillant plus — et échouent quand même.**
 
-- Le référentiel a transformé des lettres « impossibles » (nom seul) en lettres livrables → la valeur d'une **source de vérité unique** (MDM, référentiel client/produit).
-- La définition « adresse valide = 4 champs » a permis de **refuser proprement** les lettres non conformes → refuser une donnée non conforme à l'entrée, c'est de la gouvernance, pas de la bureaucratie.
-- Question : « Chez vous, "client actif", "chiffre d'affaires", "effectif" ont-ils une définition unique et partagée ? Qui la possède ? »
+## Jour 2 — Le Codex : les définitions
 
-## Débrief après le niveau 3 — les dimensions de la qualité
+L'achat du Codex rend les commandes univoques : une potion = SA recette. Transposition : le **glossaire métier** et les **définitions partagées**. Question : « Chez vous, "client actif", "marge", "effectif" ont-ils une définition unique ? Qui la possède ? »
 
-Faire nommer les trois défauts rencontrés et leur traduction :
+## Jour 3 — L'Inspection : la qualité contrôlée à l'entrée
+
+Le poste d'inspection permet de refuser les caisses avant qu'elles polluent les étagères. Les trois défauts inspectés = les **dimensions de la qualité** :
 
 | Dans le jeu | Dimension | En entreprise |
 |---|---|---|
-| Champ vide sur l'enveloppe | **Complétude** | Email client manquant → relance impossible |
-| Tampon « MàJ 2019 », client déménagé | **Fraîcheur** | Adresse de livraison périmée → colis perdu, RGPD |
-| CP 75001 + ville « Lyon » | **Cohérence** | SIREN ≠ raison sociale, montants divergents entre systèmes |
+| Sac « ??? » sans étiquette | **Complétude** | Email client manquant → relance impossible |
+| Ingrédient flétri / pourri 🪰 | **Fraîcheur** | Adresse périmée → colis perdu, biais de reporting |
+| Étiquette ⚠️ ≠ contenu | **Cohérence** | SIREN ≠ raison sociale, montants divergents entre systèmes |
 
-Points de discussion :
-- La métadonnée « MàJ 2019 » sur l'enveloppe = l'importance de **tracer la fraîcheur** (data lineage, timestamps).
-- Livrer une lettre défectueuse sans contrôle = lettre perdue → **le coût de la non-qualité est payé en aval, au prix fort** (règle du 1-10-100).
+Points de discussion : le coût de la non-qualité se paie **en aval, au prix fort** (potion explosée = client perdu) — règle du 1-10-100 ; contrôler à l'entrée coûte toujours moins cher que réparer après.
 
-## Débrief après le niveau 4 — les rôles
+À noter pour le débrief : à la fin du jour 3, les joueurs constatent qu'ils **filtrent sans fin** — le fournisseur continue d'envoyer du pourri. Transition parfaite vers les rôles.
 
-Le cœur du message : **corriger les lettres une par une ne suffit pas ; il faut corriger la source — et pour cela, des rôles clairs.**
+## Jour 4 — La Guilde : les rôles
 
-| Rôle | Dans le jeu | Responsabilité |
+Des incidents récurrents apparaissent (parchemins 📜) : les joueurs, **consommateurs** de la donnée, signalent — puis routent vers le bon rôle. Bien routé, **le défaut disparaît définitivement du jeu** : c'est la différence entre pompier et plombier, rendue visible.
+
+| Ticket du jeu | Rôle attendu | Transposition |
 |---|---|---|
-| 🙋 Consommateur | Le joueur, qui signale via les tickets | Utilise la donnée, remonte les anomalies |
-| 📐 Data Steward métier | Formalise la règle de complétude | Définit et documente les règles métier |
-| 🔧 Data Steward IT | Répare le flux de synchronisation | Implémente les contrôles, maintient les flux |
-| 👑 Data Owner | Valide l'accès du Marketing | Décide pour son jeu de données : règles, usages, accès |
-| 🏛️ Domain Owner | Arbitre l'identifiant Courrier/Colis | Tranche les sujets transverses entre domaines |
+| Aucune règle d'étiquetage n'existe | 📐 Scribe des Recettes | **Data steward métier** : définit et documente les règles |
+| Le chariot réfrigéré est en panne | 🔧 Artificier | **Data steward IT** : implémente contrôles, répare les flux |
+| L'apprenti veut accéder à la réserve rare | 👑 Maître de Guilde | **Data owner** : décide pour SON jeu de données (règles, accès) |
+| Deux guildes n'utilisent pas les mêmes noms | 🏛️ Conseil des Archimages | **Domain owner** : arbitre les sujets transverses |
 
-Les mauvais routages de tickets déclenchent des refus explicatifs (« ce n'est pas mon rôle ») : les citer en débrief pour ancrer les périmètres.
+Les refus des mauvais rôles (« je répare des machines, je n'écris pas les règles ») ancrent les périmètres — les citer en débrief. Questions : « Aujourd'hui, quand vous voyez une donnée fausse, à qui le dites-vous ? Qui joue ces rôles chez vous — et lesquels sont vacants ? »
 
-Questions :
-- « Aujourd'hui, quand vous constatez une donnée fausse, que faites-vous ? À qui le dites-vous ? »
-- « Qui joue (formellement ou non) chacun de ces rôles chez vous ? Lesquels sont vacants ? »
-- Effet visible dans le jeu : une fois le ticket bien routé, **le défaut disparaît des lettres suivantes** → un incident bien gouverné ne se reproduit pas.
+## Jour 5 — Le Grand Rush : la gouvernance rapporte
+
+Volume doublé, cadence accélérée… et pourtant tout roule : réserve certifiée ✨, zéro déchet. Message : la gouvernance n'est pas une contrainte, c'est **ce qui permet de passer à l'échelle**. C'est aussi la condition d'entrée du jour 6.
+
+## Jour 6 — Le Golem : shit in, shit out
+
+Le moment pour lequel tout le jeu existe. Le Golem (l'IA) brasse tout seul, à grande vitesse, en apprenant des étagères :
+1. Branché sur **l'ancienne réserve** : il enchaîne les potions ratées et les explosions — plus vite qu'un humain. Tampon : *« Données pourries → potions pourries »*.
+2. Branché sur **la réserve certifiée** : même golem, mêmes recettes — service parfait. Tampon : *« Données saines → IA fiable »*.
+
+À dire en débrief :
+- L'IA **ne juge pas** vos données ; elle les **reproduit et les amplifie**, à l'échelle et avec assurance.
+- Un projet IA lancé sur des données non gouvernées, c'est acheter le Golem au jour 1 : plus d'échecs, plus vite, plus cher.
+- La feuille de route raisonnable est celle du jeu : définitions → qualité → rôles → **puis** IA.
 
 ## Débrief final — transposition
 
-S'appuyer sur l'écran final du jeu (tableau de correspondance + 3 questions) :
-1. Quelles sont les « lettres perdues » de votre organisation ? (chiffrer si possible : commandes non facturées, campagnes NPAI, temps passé à réconcilier des chiffres…)
-2. Où est votre « référentiel d'adresses » — et qui le maintient ?
-3. Qui joue aujourd'hui chacun des 5 rôles… et qui devrait ?
+S'appuyer sur l'écran de bilan (4 piliers + 3 questions) :
+1. Quels sont vos ingrédients pourris — et qui les voit passer ?
+2. Où est votre Codex, et qui le tient à jour ?
+3. À qui confierez-vous vos étagères… le jour où vous branchez l'IA ?
 
-Conclusion suggérée : la gouvernance des données n'est pas une contrainte documentaire, c'est **ce qui rend le travail de chacun possible** — la différence entre le niveau 1 et le niveau 4 du jeu.
+Conclusion suggérée : la différence entre le jour 1 et le jour 5, ce n'est ni le talent ni l'effort des joueurs — c'est la gouvernance. Et la différence entre les deux golems, ce ne sont ni les algorithmes ni les recettes — **ce sont les données**.
