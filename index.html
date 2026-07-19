@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Postal Panic — Le jeu de la gouvernance des données</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --surface:#fff8f8; --surface-dim:#e1d8d9; --surface-container:#f5eced;
+  --surface-container-low:#fbf1f2; --surface-container-high:#efe6e7; --surface-container-highest:#e9e0e1;
+  --on-surface:#1e1b1c; --on-surface-variant:#544433;
+  --outline:#877461; --outline-variant:#dac2ad;
+  --primary:#885200; --on-primary:#ffffff; --primary-container:#ff9d00; --on-primary-container:#663c00;
+  --primary-fixed:#ffdcbb;
+  --secondary:#0040e0; --secondary-container:#2e5bff; --secondary-fixed:#dde1ff;
+  --tertiary-container:#c6b600; --tertiary-fixed:#f9e500; --on-tertiary-fixed:#1f1c00;
+  --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#93000a;
+  --inverse-surface:#342f30;
+  --ok:#1e7d32; --ok-container:#d7f5d9;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Rubik','Trebuchet MS',system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 20%, #ffe9cf 0%, var(--surface-dim) 70%);
+  color:var(--on-surface); overflow:hidden; user-select:none; -webkit-user-select:none;
+  display:flex; justify-content:center; align-items:center;
+}
+.mono{font-family:'Space Grotesk',monospace;}
+#phone{
+  width:min(430px,100vw); height:min(930px,100dvh);
+  background:var(--surface); position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+@media(min-width:460px){ #phone{border-radius:2rem; border:6px solid var(--inverse-surface);} }
+
+/* ---------- header ---------- */
+header{
+  flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
+  padding:10px 14px; background:var(--surface-container-low);
+  border-bottom:4px solid var(--outline-variant); box-shadow:0 4px 0 0 rgba(135,116,97,.35); z-index:20;
+}
+header .brand{display:flex; align-items:center; gap:10px;}
+header .avatar{
+  width:42px;height:42px;border-radius:50%;border:3px solid var(--primary);
+  background:var(--secondary-fixed); display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+header h1{font-size:19px;font-weight:900;color:var(--primary);line-height:1.02;letter-spacing:-.02em;}
+header h1 small{display:block;font-size:9.5px;font-weight:700;color:var(--on-surface-variant);letter-spacing:.02em;}
+.chips{display:flex;gap:8px;}
+.chip{
+  display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;
+  font-weight:900;font-size:14px;font-family:'Space Grotesk',monospace;
+  box-shadow:0 3px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);
+}
+.chip.coins{background:var(--tertiary-fixed);color:var(--on-tertiary-fixed);}
+.chip.lvl{background:var(--primary-container);color:var(--on-primary-container);}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;top:66px;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{overflow-y:auto;flex:1;padding:20px 18px 30px;}
+
+/* juicy buttons */
+.btn{
+  border:none;cursor:pointer;border-radius:1rem;font-family:inherit;font-weight:900;
+  color:#fff;background:var(--primary-container);
+  box-shadow:0 5px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);
+  transition:transform .12s cubic-bezier(.175,.885,.32,1.275), box-shadow .12s, filter .12s;
+  background-image:linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 55%);
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 0 rgba(0,0,0,.25), inset 0 2px 0 0 rgba(255,255,255,.4);}
+.btn:disabled{filter:grayscale(.8) opacity(.55);pointer-events:none;}
+.btn.big{width:100%;padding:16px;font-size:19px;letter-spacing:.01em;}
+.btn.blue{background-color:var(--secondary-container);}
+.btn.red{background-color:var(--error);}
+.btn.green{background-color:var(--ok);}
+.btn.yellow{background-color:var(--tertiary-container);color:var(--on-tertiary-fixed);}
+.btn.brown{background-color:var(--primary);}
+.btn.ghost{background:var(--surface-container-high);color:var(--on-surface-variant);box-shadow:0 3px 0 0 rgba(0,0,0,.15), inset 0 2px 0 0 rgba(255,255,255,.5);}
+
+/* ---------- home ---------- */
+.hero{text-align:center;padding:26px 10px 10px;}
+.hero .logo{font-size:64px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));}
+.hero h2{font-size:34px;font-weight:900;color:var(--primary);letter-spacing:-.02em;margin-top:8px;}
+.hero p.tag{font-size:15px;font-weight:700;color:var(--on-surface-variant);margin-top:6px;}
+.card{
+  background:#fff;border:3px solid var(--outline-variant);border-radius:1.5rem;
+  padding:16px;margin-top:14px;box-shadow:0 6px 0 0 rgba(135,116,97,.15);
+}
+.card h3{font-size:15px;font-weight:900;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;}
+.card p, .card li{font-size:14.5px;line-height:1.45;font-weight:500;}
+.card ul{padding-left:18px;display:flex;flex-direction:column;gap:5px;}
+
+/* level select rows */
+.lvlrow{
+  display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--outline-variant);
+  border-radius:1.25rem;padding:12px 14px;margin-top:10px;box-shadow:0 5px 0 0 rgba(135,116,97,.15);
+}
+.lvlrow .num{
+  flex:0 0 44px;height:44px;border-radius:999px;background:var(--primary-container);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5), 0 3px 0 rgba(0,0,0,.2);
+}
+.lvlrow.locked{filter:grayscale(1);opacity:.55;}
+.lvlrow .info{flex:1;}
+.lvlrow .info b{font-size:15px;}
+.lvlrow .info span{display:block;font-size:12px;color:var(--on-surface-variant);font-weight:600;}
+.lvlrow .stars{font-size:13px;}
+
+/* ---------- gameplay ---------- */
+#hud{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 4px;
+}
+#hud .pill{
+  font-family:'Space Grotesk',monospace;font-weight:700;font-size:12.5px;
+  background:var(--surface-container-high);border:2px solid var(--outline-variant);
+  border-radius:999px;padding:4px 11px;color:var(--on-surface-variant);
+}
+#patienceWrap{flex:1;height:14px;background:var(--surface-container-highest);border-radius:999px;border:2px solid var(--outline-variant);overflow:hidden;}
+#patienceBar{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff9d00,#f9e500);transition:width .25s linear;}
+#patienceBar.low{background:linear-gradient(90deg,#ba1a1a,#ff9d00);}
+
+#stage{flex:1;display:flex;flex-direction:column;padding:2px 16px 10px;overflow:hidden;position:relative;}
+#customerRow{display:flex;align-items:flex-start;gap:10px;margin-top:2px;min-height:64px;}
+#customerFace{
+  flex:0 0 56px;height:56px;border-radius:50%;background:var(--secondary-fixed);
+  border:3px solid var(--outline);display:flex;align-items:center;justify-content:center;font-size:32px;
+  animation:softBounce 3s ease-in-out infinite;
+}
+@keyframes softBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#bubble{
+  flex:1;background:#fff;border:3px solid var(--outline);border-radius:1rem;border-bottom-left-radius:4px;
+  padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.35;box-shadow:0 4px 0 rgba(0,0,0,.08);
+}
+
+/* envelope */
+#envelope{
+  margin-top:10px;background:linear-gradient(180deg,#fffdf5,#fdf3e0);
+  border:3px solid var(--outline);border-radius:1.1rem;padding:12px 14px 10px;position:relative;
+  box-shadow:0 8px 0 rgba(135,116,97,.2);
+  transition:transform .3s, opacity .3s;
+}
+#envelope.out-good{transform:translateX(120%) rotate(8deg);opacity:0;}
+#envelope.out-bad{transform:translateY(60%) rotate(-6deg) scale(.8);opacity:0;}
+#envelope.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#envelope::before{content:"✉️";position:absolute;top:8px;right:12px;font-size:22px;opacity:.85;}
+#envStampZone{position:absolute;top:6px;right:44px;display:flex;gap:4px;}
+.envtag{
+  font-family:'Space Grotesk',monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;
+  border:2px solid;
+}
+.envtag.fresh{background:var(--ok-container);color:var(--ok);border-color:var(--ok);}
+.envtag.stale{background:var(--error-container);color:var(--on-error-container);border-color:var(--error);}
+.envtag.fixed{background:var(--secondary-fixed);color:var(--secondary);border-color:var(--secondary);}
+#envelope .fieldlbl{font-family:'Space Grotesk',monospace;font-size:9.5px;font-weight:700;color:var(--outline);text-transform:uppercase;letter-spacing:.06em;}
+#envelope .fieldval{font-size:15.5px;font-weight:700;line-height:1.25;min-height:20px;}
+#envelope .fieldval.missing{color:var(--error);font-weight:900;}
+#envelope .fieldval.corrected{color:var(--ok);}
+#envelope .fieldval.suspect{color:#a05a00;text-decoration:underline wavy var(--error) 1.5px;text-underline-offset:3px;}
+.envrow{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:6px;}
+
+/* controls (level 3+) */
+#controls{display:none;gap:8px;margin-top:10px;}
+#controls.on{display:flex;}
+#controls .btn{flex:1;padding:9px 4px;font-size:11.5px;border-radius:.9rem;line-height:1.15;}
+#controls .btn small{display:block;font-weight:700;font-size:9px;opacity:.85;}
+
+/* décor bureau de poste */
+#decor{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;font-size:56px;opacity:.14;pointer-events:none;min-height:0;overflow:hidden;}
+/* bins */
+#bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:10px;}
+.bin{padding:13px 6px;font-size:16px;border-radius:1.1rem;}
+.bin small{display:block;font-family:'Space Grotesk',monospace;font-size:10.5px;font-weight:700;opacity:.85;margin-top:1px;}
+#actionRow{display:flex;gap:10px;margin-top:10px;}
+#actionRow .btn{flex:1;padding:12px 6px;font-size:14px;}
+
+/* toast + overlay feedback */
+#toast{
+  position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.7);opacity:0;
+  background:var(--inverse-surface);color:#fff;padding:14px 20px;border-radius:1.2rem;
+  font-weight:900;font-size:15.5px;text-align:center;max-width:86%;z-index:40;pointer-events:none;
+  transition:all .22s cubic-bezier(.175,.885,.32,1.275);line-height:1.35;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#toast.good{background:var(--ok);}
+#toast.bad{background:var(--error);}
+
+/* modal (référentiel, tickets, leçons) */
+.modal{
+  position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(30,27,28,.45);
+}
+.modal.open{display:flex;}
+.sheet{
+  width:100%;max-height:88%;background:var(--surface);border-radius:2rem 2rem 0 0;
+  border-top:5px solid var(--primary-container);padding:18px 18px 24px;overflow-y:auto;
+  animation:slideUp .28s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes slideUp{from{transform:translateY(60%)}to{transform:translateY(0)}}
+.sheet h3{font-size:20px;font-weight:900;color:var(--primary);margin-bottom:4px;}
+.sheet p.sub{font-size:13px;color:var(--on-surface-variant);font-weight:600;margin-bottom:12px;}
+.refrow{
+  display:flex;justify-content:space-between;gap:8px;background:#fff;border:2.5px solid var(--outline-variant);
+  border-radius:1rem;padding:9px 12px;margin-top:8px;font-size:13.5px;
+}
+.refrow b{font-weight:900;}
+.refrow .addr{text-align:right;font-weight:600;color:var(--on-surface-variant);font-size:12.5px;line-height:1.35;}
+.refrow.hl{border-color:var(--secondary);background:var(--secondary-fixed);}
+.refrow .moved{display:block;color:var(--error);font-size:11px;font-weight:800;}
+
+/* role cards in ticket modal */
+.rolecard{
+  display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--outline-variant);
+  border-radius:1.1rem;padding:11px 12px;margin-top:9px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(135,116,97,.15);transition:transform .1s;
+}
+.rolecard:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(135,116,97,.15);}
+.rolecard .ric{flex:0 0 40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:21px;background:var(--primary-fixed);}
+.rolecard b{font-size:14.5px;display:block;}
+.rolecard span{font-size:11.5px;color:var(--on-surface-variant);font-weight:600;line-height:1.3;display:block;}
+.rolecard.wrong{border-color:var(--error);background:var(--error-container);animation:shake .4s;}
+.ticketbox{
+  background:var(--error-container);border:3px dashed var(--error);border-radius:1.1rem;
+  padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4;color:var(--on-error-container);
+}
+
+/* end-of-level screen */
+.bigscore{display:flex;gap:10px;margin-top:14px;}
+.scorebox{
+  flex:1;background:#fff;border:3px solid var(--outline-variant);border-radius:1.2rem;padding:12px 6px;text-align:center;
+  box-shadow:0 5px 0 rgba(135,116,97,.15);
+}
+.scorebox .n{font-family:'Space Grotesk',monospace;font-size:26px;font-weight:700;}
+.scorebox .l{font-size:11px;font-weight:800;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.04em;}
+.scorebox.good .n{color:var(--ok);} .scorebox.bad .n{color:var(--error);} .scorebox.mid .n{color:var(--primary);}
+.lesson{background:var(--secondary-fixed);border:3px solid var(--secondary);border-radius:1.3rem;padding:14px 16px;margin-top:14px;}
+.lesson h4{color:var(--secondary);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;font-weight:900;}
+.lesson p{font-size:14px;line-height:1.45;font-weight:600;}
+.bridge{background:var(--primary-fixed);border:3px solid var(--primary);border-radius:1.3rem;padding:14px 16px;margin-top:10px;}
+.bridge h4{color:var(--primary);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;font-weight:900;}
+.bridge p, .bridge li{font-size:13.5px;line-height:1.45;font-weight:600;}
+.bridge ul{padding-left:18px;}
+.stars-big{text-align:center;font-size:40px;margin-top:8px;letter-spacing:6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15));}
+
+/* recap table */
+table.map{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:12.5px;}
+table.map td{background:#fff;border:2px solid var(--outline-variant);padding:8px 9px;font-weight:600;vertical-align:top;line-height:1.35;}
+table.map td:first-child{border-radius:.8rem 0 0 .8rem;border-right:none;font-weight:800;width:46%;}
+table.map td:last-child{border-radius:0 .8rem .8rem 0;color:var(--on-surface-variant);}
+table.map tr.hd td{background:var(--primary-container);color:#fff;font-weight:900;border-color:var(--primary-container);}
+
+/* utility bar in game (référentiel button etc.) */
+#toolbar{display:flex;gap:8px;margin-top:8px;}
+#toolbar .btn{flex:1;padding:9px;font-size:12.5px;border-radius:.9rem;}
+#toolbar .btn .ic{font-size:15px;margin-right:4px;}
+
+/* particles */
+#particles{position:absolute;inset:0;pointer-events:none;z-index:100;overflow:hidden;}
+.pt{position:absolute;width:10px;height:10px;border-radius:50%;opacity:.8;}
+
+/* confetti final */
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+.confetto{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards;}
+</style>
+</head>
+<body>
+<div id="phone">
+  <header>
+    <div class="brand">
+      <div class="avatar">📮</div>
+      <h1>Postal Panic<small>le jeu de la gouvernance des données</small></h1>
+    </div>
+    <div class="chips">
+      <div class="chip lvl" id="chipLvl">🏠</div>
+      <div class="chip coins">🪙 <span id="coins">0</span></div>
+    </div>
+  </header>
+
+  <!-- ═══════════ ACCUEIL ═══════════ -->
+  <section class="screen active" id="screen-home">
+    <div class="scroll">
+      <div class="hero">
+        <div class="logo">📬</div>
+        <h2>Postal Panic</h2>
+        <p class="tag">Vous reprenez un bureau de poste au bord du chaos.<br/>Saurez-vous le sauver… grâce à la gouvernance des données ?</p>
+      </div>
+      <div class="card">
+        <h3>Votre mission</h3>
+        <p>Des clients déposent des lettres. À vous de les trier vers la bonne ville — ou de les refuser quand c'est impossible. Chaque lettre livrée rapporte des pièces. Chaque lettre perdue coûte cher… et fâche les clients.</p>
+      </div>
+      <div id="lvlList"></div>
+      <button class="btn big" style="margin-top:18px" onclick="game.startNext()">▶︎ &nbsp;JOUER</button>
+      <p style="text-align:center;margin-top:12px;font-size:11.5px;color:var(--on-surface-variant);font-weight:600">
+        Un exercice de sensibilisation à la gouvernance des données ·<br/>définitions · qualité · rôles &amp; responsabilités
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════ INTRO NIVEAU ═══════════ -->
+  <section class="screen" id="screen-intro">
+    <div class="scroll" id="introContent"></div>
+  </section>
+
+  <!-- ═══════════ JEU ═══════════ -->
+  <section class="screen" id="screen-game">
+    <div id="hud">
+      <div class="pill" id="hudProgress">1/10</div>
+      <div id="patienceWrap"><div id="patienceBar"></div></div>
+      <div class="pill" id="hudScore">✓0 ✗0</div>
+    </div>
+    <div id="stage">
+      <div id="customerRow">
+        <div id="customerFace">🙂</div>
+        <div id="bubble">…</div>
+      </div>
+      <div id="envelope">
+        <div id="envStampZone"></div>
+        <div class="envrow">
+          <div style="grid-column:1/3"><div class="fieldlbl">Destinataire</div><div class="fieldval" id="fName"></div></div>
+          <div style="grid-column:1/3"><div class="fieldlbl">Adresse</div><div class="fieldval" id="fStreet"></div></div>
+          <div><div class="fieldlbl">Code postal</div><div class="fieldval mono" id="fCp"></div></div>
+          <div><div class="fieldlbl">Ville</div><div class="fieldval" id="fCity"></div></div>
+        </div>
+      </div>
+      <div id="controls">
+        <button class="btn blue" onclick="game.applyControl('incomplete')">🧩 COMPLÉTUDE<small>champs manquants ?</small></button>
+        <button class="btn yellow" onclick="game.applyControl('obsolete')">🕐 FRAÎCHEUR<small>donnée à jour ?</small></button>
+        <button class="btn brown" onclick="game.applyControl('incoherent')">⚖️ COHÉRENCE<small>CP ↔ ville ?</small></button>
+      </div>
+      <div id="toolbar">
+        <button class="btn ghost" id="btnRef" onclick="game.openRef()" style="display:none"><span class="ic">📖</span>RÉFÉRENTIEL D'ADRESSES</button>
+      </div>
+      <div id="decor">🗄️ 🏤 📦</div>
+      <div id="bins">
+        <button class="btn blue bin" onclick="game.deliver('paris')">Paris<small>CP 75xxx</small></button>
+        <button class="btn bin" style="background-color:var(--primary-container)" onclick="game.deliver('lyon')">Lyon<small>CP 69xxx</small></button>
+        <button class="btn yellow bin" onclick="game.deliver('marseille')">Marseille<small>CP 13xxx</small></button>
+        <button class="btn brown bin" onclick="game.deliver('bordeaux')">Bordeaux<small>CP 33xxx</small></button>
+      </div>
+      <div id="actionRow">
+        <button class="btn red" onclick="game.reject()">🚫 RETOUR EXPÉDITEUR</button>
+      </div>
+      <div id="toast"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FIN DE NIVEAU ═══════════ -->
+  <section class="screen" id="screen-end">
+    <div class="scroll" id="endContent"></div>
+  </section>
+
+  <!-- ═══════════ ÉCRAN FINAL ═══════════ -->
+  <section class="screen" id="screen-final">
+    <div class="scroll" id="finalContent"></div>
+  </section>
+
+  <!-- ═══════════ MODALES ═══════════ -->
+  <div class="modal" id="modal-ref" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="sheet">
+      <h3>📖 Référentiel d'adresses</h3>
+      <p class="sub">La source de vérité unique et validée des adresses clients. <b>Une adresse valide = Nom + N°&nbsp;et rue + Code postal + Ville.</b></p>
+      <div id="refList"></div>
+      <button class="btn big ghost" style="margin-top:14px" onclick="document.getElementById('modal-ref').classList.remove('open')">FERMER</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-ticket">
+    <div class="sheet">
+      <h3>🎫 Ticket qualité de données</h3>
+      <p class="sub">En tant que <b>consommateur de la donnée</b>, vous signalez le problème. À qui confier ce ticket ?</p>
+      <div class="ticketbox" id="ticketDesc"></div>
+      <div id="ticketRoles"></div>
+      <p id="ticketFeedback" style="margin-top:10px;font-size:13px;font-weight:800;min-height:18px;"></p>
+    </div>
+  </div>
+
+  <div id="particles"></div>
+</div>
+
+<script>
+"use strict";
+/* ══════════════════════════ DONNÉES ══════════════════════════ */
+const CITIES = {paris:{label:"Paris",cp:"75"}, lyon:{label:"Lyon",cp:"69"}, marseille:{label:"Marseille",cp:"13"}, bordeaux:{label:"Bordeaux",cp:"33"}};
+
+const REFERENTIEL = [
+  {name:"Marie Martin",   street:"12 rue des Lilas",          cp:"75011", city:"Paris",     bin:"paris"},
+  {name:"Lucas Petit",    street:"30 rue du Faubourg",        cp:"75010", city:"Paris",     bin:"paris"},
+  {name:"Amina Diallo",   street:"5 rue de la République",    cp:"69001", city:"Lyon",      bin:"lyon"},
+  {name:"Jean Dupont",    street:"8 avenue Foch",             cp:"69006", city:"Lyon",      bin:"lyon",
+   moved:"⚠️ A déménagé en 2024 — ancienne adresse : 3 rue Vieille, 13002 Marseille"},
+  {name:"Sofia Rossi",    street:"25 quai des Belges",        cp:"13001", city:"Marseille", bin:"marseille"},
+  {name:"Hugo Lefèvre",   street:"2 place Castellane",        cp:"13006", city:"Marseille", bin:"marseille"},
+  {name:"Pierre Bernard", street:"14 cours de l'Intendance",  cp:"33000", city:"Bordeaux",  bin:"bordeaux"},
+  {name:"Chloé Moreau",   street:"18 rue Sainte-Catherine",   cp:"33000", city:"Bordeaux",  bin:"bordeaux"},
+  {name:"Inès Garcia",    street:"21 rue Oberkampf",          cp:"75011", city:"Paris",     bin:"paris",
+   moved:"⚠️ A déménagé en 2025 — ancienne adresse : 7 allée des Pins, 33000 Bordeaux"},
+];
+const refByName = n => REFERENTIEL.find(r => n && r.name.toLowerCase().includes(n.toLowerCase().replace(/^(m\.|mme|mlle)\s*/,"")));
+
+const FACES = ["🧑‍🦰","👵","👨‍🦱","👩‍🦳","🧔","👩","👴","🧕","👨‍🎓","👩‍🌾"];
+
+/*
+ Lettre : {name,street,cp,city} = champs visibles ("" = manquant)
+ answer : 'paris'|'lyon'|'marseille'|'bordeaux'|'reject'
+ defect : null | 'incomplete' | 'obsolete' | 'incoherent'   (niveaux 3-4 : contrôle requis avant tri)
+ fix    : champs corrigés après contrôle
+ stale  : true → chip "MàJ 2019" (indice fraîcheur)
+ say    : phrase du client
+*/
+const LEVELS = [
+{ /* ═══ NIVEAU 1 — LE CHAOS ═══ */
+  id:1, title:"Le grand chaos", icon:"🌪️", patience:25, ref:false, controls:false,
+  subtitle:"Aucune règle, aucun référentiel. Débrouillez-vous !",
+  intro:`<p><b>Premier jour au bureau de poste.</b> Les lettres arrivent comme elles arrivent : adresses griffonnées, champs manquants, villes fantômes…</p>
+  <p style="margin-top:8px">Il n'existe <b>aucune définition</b> de ce qu'est une adresse correcte, et <b>aucun référentiel</b> pour vérifier. Triez au jugé&nbsp;: cliquez sur une ville, ou renvoyez la lettre à l'expéditeur.</p>
+  <p style="margin-top:8px;font-weight:800;color:var(--primary)">Bonne chance… vous allez en avoir besoin. 😅</p>`,
+  letters:[
+    {name:"Marie Martin", street:"12 rue des Lilas", cp:"75011", city:"Paris", answer:"paris",
+     say:"C'est pour ma sœur à Paris, tout est marqué dessus !"},
+    {name:"M. Dupont", street:"", cp:"", city:"", answer:"reject",
+     say:"C'est pour M. Dupont. Bah quoi ? Tout le monde connaît M. Dupont !"},
+    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux",
+     say:"Un courrier pour Bordeaux, s'il vous plaît."},
+    {name:"", street:"12 rue de la République", cp:"", city:"", answer:"reject",
+     say:"12 rue de la République. La ville ? Euh… il y a plusieurs rues de la République ?"},
+    {name:"Amina Diallo", street:"5 rue de la République", cp:"69001", city:"", answer:"lyon",
+     say:"J'ai mis le code postal, ça suffit non ?"},
+    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille",
+     say:"Pour Marseille, avec le soleil dedans !"},
+    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75001", city:"Marseille", answer:"reject",
+     say:"Le CP dit Paris, la ville dit Marseille… j'ai recopié ce qu'on m'a donné !"},
+    {name:"Mme Moreau", street:"18 rue Sainte-Catherine", cp:"", city:"", answer:"reject",
+     say:"Rue Sainte-Catherine ! Il y en a dans plein de villes ? Ah bon…"},
+    {name:"J▒an D░p▒nt", street:"8 av. F▒▒▒", cp:"6▒0▒6", city:"", answer:"reject",
+     say:"Désolé, elle a pris la pluie. On lit encore un peu, non ?"},
+    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"13006", city:"", answer:"marseille",
+     say:"Place Castellane… vous savez où c'est, vous, non ?"},
+  ],
+  maxDeliverable:5,
+  lesson:{
+    what:"Sans <b>définition partagée</b> de ce qu'est une adresse valide et sans <b>référentiel</b> de confiance, même le meilleur facteur du monde ne peut pas livrer. Le problème n'est pas la compétence des équipes : ce sont les données.",
+    bridge:`Dans votre entreprise, ces lettres sont vos <b>commandes, clients, factures, patients…</b> Combien de « lettres » circulent sans définition commune ? Un « client actif » : est-ce le même pour le marketing et pour la finance ?`
+  }
+},
+{ /* ═══ NIVEAU 2 — DÉFINITIONS & RÉFÉRENTIEL ═══ */
+  id:2, title:"Le référentiel", icon:"📖", patience:30, ref:true, controls:false,
+  subtitle:"Une définition claire + une source de vérité.",
+  intro:`<p><b>Grande nouvelle !</b> Le bureau adopte enfin&nbsp;:</p>
+  <ul style="margin:8px 0 8px 18px;line-height:1.5">
+    <li>📏 <b>Une définition</b> : adresse valide = Nom + N°&nbsp;et rue + CP + Ville ;</li>
+    <li>📖 <b>Un référentiel d'adresses</b> : la liste officielle et validée des destinataires connus.</li>
+  </ul>
+  <p>Nouveau bouton <b>« Référentiel »</b> pendant le jeu : consultez-le pour retrouver une adresse à partir d'un nom, trancher une incohérence… ou détecter un destinataire inconnu (→ retour expéditeur).</p>`,
+  letters:[
+    {name:"Amina Diallo", street:"", cp:"", city:"", answer:"lyon",
+     say:"C'est pour Amina Diallo. Elle doit bien être dans vos fichiers ?"},
+    {name:"Marie Martin", street:"12 rue des Lilas", cp:"75011", city:"Paris", answer:"paris",
+     say:"Tout est complet cette fois, j'ai vérifié !"},
+    {name:"Karim Benali", street:"4 rue des Fleurs", cp:"31000", city:"Toulouse", answer:"reject",
+     say:"C'est pour Toulouse… vous desservez Toulouse ?"},
+    {name:"Hugo Lefèvre", street:"", cp:"", city:"", answer:"marseille",
+     say:"Hugo Lefèvre, il a déménagé y'a longtemps mais il est connu chez vous non ?"},
+    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75010", city:"Marseille", answer:"paris",
+     say:"On m'a dicté l'adresse au téléphone, la ville me semble bizarre…"},
+    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"33000", city:"Bordeaux", answer:"bordeaux",
+     say:"Direction Bordeaux, tout est en règle !"},
+    {name:"Mme Rossi", street:"", cp:"", city:"", answer:"marseille",
+     say:"C'est pour Mme Rossi… Sofia, je crois ?"},
+    {name:"Occupant", street:"99 rue Imaginaire", cp:"75099", city:"Paris", answer:"reject",
+     say:"« À l'occupant, 99 rue Imaginaire ». C'est un jeu concours, faut que ça parte !"},
+    {name:"Pierre Bernard", street:"", cp:"", city:"", answer:"bordeaux",
+     say:"Pierre Bernard. Le reste, c'est votre métier de le savoir. 😄"},
+    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon",
+     say:"C'est sa vieille adresse, mais bon, ça doit encore marcher ?"},
+  ],
+  maxDeliverable:8,
+  lesson:{
+    what:"Avec une <b>définition claire</b> et un <b>référentiel de confiance</b> (source de vérité unique), presque tout devient triable : les noms seuls se résolvent, les incohérences se tranchent, et l'on sait <b>refuser proprement</b> ce qui n'est pas conforme.",
+    bridge:`C'est exactement le rôle d'un <b>glossaire métier</b> (définitions) et d'un <b>référentiel maître / MDM</b> (clients, produits, fournisseurs…). Une seule source de vérité, et tous les services parlent la même langue.`
+  }
+},
+{ /* ═══ NIVEAU 3 — QUALITÉ ═══ */
+  id:3, title:"Les contrôles qualité", icon:"🔬", patience:35, ref:true, controls:true,
+  subtitle:"Complétude · Fraîcheur · Cohérence",
+  intro:`<p><b>Le référentiel ne suffit pas :</b> encore faut-il détecter <i>quel</i> défaut touche chaque lettre. Vous disposez maintenant de <b>3 contrôles qualité</b>&nbsp;:</p>
+  <ul style="margin:8px 0 8px 18px;line-height:1.6">
+    <li>🧩 <b>Complétude</b> — un champ obligatoire manque ;</li>
+    <li>🕐 <b>Fraîcheur</b> — l'adresse est périmée (regardez le tampon <b>MàJ</b> !) ;</li>
+    <li>⚖️ <b>Cohérence</b> — le CP et la ville se contredisent.</li>
+  </ul>
+  <p>Appliquez le <b>bon contrôle</b> : la lettre est corrigée depuis le référentiel, puis triez-la. Livrer une lettre défectueuse sans la corriger = lettre perdue !</p>`,
+  letters:[
+    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille", stale:false,
+     say:"Rien à signaler, je suis un client modèle."},
+    {name:"Marie Martin", street:"12 rue des Lilas", cp:"", city:"", answer:"paris", defect:"incomplete",
+     fix:{cp:"75011", city:"Paris"},
+     say:"Zut, j'ai oublié de finir d'écrire l'adresse…"},
+    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon", defect:"obsolete", stale:true,
+     fix:{street:"8 avenue Foch", cp:"69006", city:"Lyon"},
+     say:"C'est l'adresse de mon carnet… il date un peu, mon carnet."},
+    {name:"Amina Diallo", street:"5 rue de la République", cp:"75001", city:"Lyon", answer:"lyon", defect:"incoherent",
+     fix:{cp:"69001"},
+     say:"75001 Lyon. Quoi ? Un code postal, c'est un code postal !"},
+    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"", city:"", answer:"marseille", defect:"incomplete",
+     fix:{cp:"13006", city:"Marseille"},
+     say:"J'avais plus de place sur l'enveloppe pour tout écrire."},
+    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux", stale:false,
+     say:"Complet, cohérent, à jour. Comme mes impôts. 😌"},
+    {name:"Inès Garcia", street:"7 allée des Pins", cp:"33000", city:"Bordeaux", answer:"paris", defect:"obsolete", stale:true,
+     fix:{street:"21 rue Oberkampf", cp:"75011", city:"Paris"},
+     say:"Inès ? Elle est montée à Paris, mais je n'ai que sa vieille adresse."},
+    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"69002", city:"Bordeaux", answer:"bordeaux", defect:"incoherent",
+     fix:{cp:"33000"},
+     say:"69002 Bordeaux… c'est le stagiaire qui a rempli le champ."},
+    {name:"M. X", street:"1 rue du Mystère", cp:"00000", city:"", answer:"reject",
+     say:"Chut. Ne posez pas de questions. Livrez, c'est tout."},
+  ],
+  maxDeliverable:8,
+  lesson:{
+    what:"La qualité des données se mesure sur des <b>dimensions précises</b> : <b>complétude</b> (rien ne manque), <b>fraîcheur</b> (à jour), <b>cohérence</b> (pas de contradictions). Chaque dimension a son contrôle — et corriger à l'entrée coûte bien moins cher que de perdre la lettre.",
+    bridge:`En entreprise, ce sont les <b>contrôles qualité automatisés</b> : champs obligatoires, dates de mise à jour, règles de cohérence inter-champs. Une adresse client périmée = un colis perdu ; un RIB incohérent = un paiement bloqué ; un champ vide = une relance impossible.`
+  }
+},
+{ /* ═══ NIVEAU 4 — LES RÔLES ═══ */
+  id:4, title:"L'équipe gouvernance", icon:"🧑‍🤝‍🧑", patience:35, ref:true, controls:true, tickets:true,
+  subtitle:"Corriger les lettres, c'est bien. Corriger la source, c'est mieux.",
+  intro:`<p><b>Vous corrigez les mêmes défauts en boucle…</b> Il est temps de traiter les problèmes <b>à la racine</b>. Une organisation de gouvernance se met en place&nbsp;:</p>
+  <ul style="margin:8px 0 8px 18px;line-height:1.6;font-size:13.5px">
+    <li>🙋 <b>Vous — Consommateur</b> : vous utilisez la donnée et <b>signalez</b> les problèmes ;</li>
+    <li>👑 <b>Data Owner</b> : responsable d'un jeu de données, valide règles et accès ;</li>
+    <li>🏛️ <b>Domain Owner</b> : responsable d'un domaine entier, arbitre entre domaines ;</li>
+    <li>📐 <b>Data Steward métier</b> : définit et documente les règles métier ;</li>
+    <li>🔧 <b>Data Steward IT</b> : implémente les contrôles et répare les flux.</li>
+  </ul>
+  <p>Quand un problème récurrent apparaît, un <b>ticket</b> se crée : routez-le vers le <b>bon rôle</b>. Bien routé → le défaut disparaît des lettres suivantes ! 🎉</p>`,
+  letters:[
+    {name:"Lucas Petit", street:"30 rue du Faubourg", cp:"75010", city:"Paris", answer:"paris",
+     say:"Une lettre toute simple pour commencer en douceur."},
+    {name:"Chloé Moreau", street:"18 rue Sainte-Catherine", cp:"", city:"", answer:"bordeaux", defect:"incomplete",
+     fix:{cp:"33000", city:"Bordeaux"}, ticketAfter:"T1",
+     say:"Encore un champ vide ? Personne ne sait ce qu'il faut remplir…"},
+    {name:"Jean Dupont", street:"3 rue Vieille", cp:"13002", city:"Marseille", answer:"lyon", defect:"obsolete", stale:true,
+     fix:{street:"8 avenue Foch", cp:"69006", city:"Lyon"}, ticketAfter:"T2",
+     say:"Troisième fois qu'on m'écrit à l'ancienne adresse ce mois-ci !"},
+    {name:"Sofia Rossi", street:"25 quai des Belges", cp:"13001", city:"Marseille", answer:"marseille", ticketBefore:"T3",
+     say:"Il paraît que le service Marketing veut vos fichiers ?"},
+    {name:"Marie Martin", street:"12 rue des Lilas", cp:"", city:"", answer:"paris", defect:"incomplete",
+     fix:{cp:"75011", city:"Paris"},
+     say:"Un champ vide… enfin, si le ticket a été bien traité, plus pour longtemps !"},
+    {name:"Amina Diallo", street:"5 rue de la République", cp:"13001", city:"Lyon", answer:"lyon", defect:"incoherent",
+     fix:{cp:"69001"}, ticketBefore:"T4",
+     say:"Le colis et le courrier n'ont pas la même adresse pour moi. Cherchez l'erreur !"},
+    {name:"Inès Garcia", street:"7 allée des Pins", cp:"33000", city:"Bordeaux", answer:"paris", defect:"obsolete", stale:true,
+     fix:{street:"21 rue Oberkampf", cp:"75011", city:"Paris"},
+     say:"Toujours la vieille adresse d'Inès… ou plus, si le flux est réparé ?"},
+    {name:"Hugo Lefèvre", street:"2 place Castellane", cp:"69006", city:"Marseille", answer:"marseille", defect:"incoherent",
+     fix:{cp:"13006"},
+     say:"Un dernier CP farfelu pour la route !"},
+    {name:"Pierre Bernard", street:"14 cours de l'Intendance", cp:"33000", city:"Bordeaux", answer:"bordeaux",
+     say:"Et une dernière lettre impeccable pour finir en beauté !"},
+  ],
+  maxDeliverable:8,
+  lesson:{
+    what:"La qualité ne tient pas sans <b>rôles clairs</b> : le <b>consommateur</b> signale, le <b>steward métier</b> définit les règles, le <b>steward IT</b> les implémente, le <b>data owner</b> décide pour son jeu de données, le <b>domain owner</b> arbitre entre domaines. Bien routé, un problème se corrige <b>une fois pour toutes</b> — à la source.",
+    bridge:`Sans rôles, chaque incident se règle « au talent » et revient le mois suivant. Avec des rôles, l'organisation apprend : <b>moins de pompiers, plus de plombiers.</b> Qui joue chacun de ces rôles chez vous aujourd'hui ?`
+  }
+}
+];
+
+const ROLES = [
+  {id:"owner",  ic:"👑", name:"Data Owner",          desc:"Responsable d'un jeu de données : valide les règles, les usages et les accès."},
+  {id:"domain", ic:"🏛️", name:"Domain Owner",        desc:"Responsable d'un domaine de données : arbitre les sujets transverses entre domaines."},
+  {id:"stewB",  ic:"📐", name:"Data Steward métier", desc:"Définit et documente les règles et définitions métier."},
+  {id:"stewIT", ic:"🔧", name:"Data Steward IT",     desc:"Implémente les contrôles et répare les flux techniques."},
+];
+
+const TICKETS = {
+  T1:{desc:"« Champ vide » en série : la règle de <b>complétude</b> d'une adresse n'est écrite nulle part. Chacun remplit comme il veut. Il faut <b>formaliser la définition métier</b>.",
+      answer:"stewB", effect:"incomplete",
+      success:"📐 Le Data Steward métier publie la règle : « adresse valide = Nom + rue + CP + ville ». Les formulaires sont mis à jour : <b>les prochaines lettres arriveront complètes !</b>",
+      wrong:{owner:"👑 « Je valide volontiers la règle… quand quelqu'un l'aura rédigée. Formaliser une définition métier, c'est le rôle du steward métier. »",
+             domain:"🏛️ « C'est un sujet interne au domaine Courrier, pas un arbitrage entre domaines. Voyez le steward métier. »",
+             stewIT:"🔧 « Je peux coder un contrôle… mais contre quelle règle ? Personne ne l'a définie. Ce n'est pas à l'IT d'inventer la définition métier. »"}},
+  T2:{desc:"Les adresses <b>périmées</b> se multiplient : le flux qui synchronise le référentiel avec les déclarations de déménagement est <b>en panne depuis 3 mois</b>.",
+      answer:"stewIT", effect:"obsolete",
+      success:"🔧 Le Data Steward IT répare le flux de synchronisation : <b>le référentiel se met à jour automatiquement. Fini les adresses périmées !</b>",
+      wrong:{owner:"👑 « Je suis responsable de la donnée, pas du tuyau. Réparer un flux technique, c'est le steward IT. »",
+             domain:"🏛️ « Un flux en panne dans un seul domaine ? Ce n'est pas un arbitrage inter-domaines. Le steward IT s'en charge. »",
+             stewB:"📐 « La règle de mise à jour est claire et documentée — c'est le flux technique qui est cassé. Pas mon périmètre. »"}},
+  T3:{desc:"Le service <b>Marketing</b> demande l'accès au fichier des adresses clients pour une campagne. Qui doit <b>valider cet accès</b> ?",
+      answer:"owner", effect:null, bonus:200,
+      success:"👑 Le Data Owner examine la demande, vérifie la finalité et accorde un accès encadré. <b>+200 🪙 — la donnée circule, mais sous contrôle !</b>",
+      wrong:{domain:"🏛️ « Un accès à UN jeu de données ? C'est la décision de son Data Owner, pas la mienne. »",
+             stewB:"📐 « Je documente qui a accès… mais je ne décide pas. C'est le Data Owner qui valide. »",
+             stewIT:"🔧 « Je peux ouvrir l'accès techniquement — dès que le Data Owner l'aura validé. Pas avant ! »"}},
+  T4:{desc:"Le domaine <b>Courrier</b> et le domaine <b>Colis</b> utilisent des <b>identifiants clients différents</b> : les adresses se contredisent d'un domaine à l'autre. Qui doit <b>arbitrer</b> ?",
+      answer:"domain", effect:"incoherent",
+      success:"🏛️ Le Domain Owner arbitre : un identifiant client unique pour les deux domaines. <b>Les incohérences disparaissent à la source !</b>",
+      wrong:{owner:"👑 « Mon autorité s'arrête à mon jeu de données. Un conflit ENTRE domaines, ça se règle au-dessus : Domain Owner. »",
+             stewB:"📐 « Je peux documenter les deux formats… mais trancher entre deux domaines, ce n'est pas mon rôle. »",
+             stewIT:"🔧 « Je peux implémenter la solution retenue — encore faut-il que quelqu'un tranche. C'est un arbitrage de Domain Owner. »"}},
+};
+
+/* ══════════════════════════ AUDIO ══════════════════════════ */
+let audioCtx=null;
+function beep(freq,dur,type="sine",vol=.15){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  good(){beep(660,.12);setTimeout(()=>beep(880,.18),90);},
+  bad(){beep(220,.25,"square",.12);},
+  coin(){beep(1100,.08,"triangle");setTimeout(()=>beep(1400,.12,"triangle"),70);},
+  tick(){beep(500,.05,"triangle",.07);},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*140));}
+};
+
+/* ══════════════════════════ MOTEUR ══════════════════════════ */
+const $=id=>document.getElementById(id);
+function show(screen){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(screen).classList.add("active");
+}
+function particles(x,y,n=8){
+  const cont=$("particles"), colors=["#ff9d00","#2e5bff","#f9e500","#ba1a1a","#1e7d32"];
+  for(let i=0;i<n;i++){
+    const p=document.createElement("div"); p.className="pt";
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.left=x+"px"; p.style.top=y+"px";
+    cont.appendChild(p);
+    const a=Math.random()*Math.PI*2, d=25+Math.random()*55;
+    p.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+               {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],
+              {duration:450,easing:"cubic-bezier(0,0,.2,1)"}).onfinish=()=>p.remove();
+  }
+}
+document.addEventListener("pointerdown",e=>particles(e.clientX,e.clientY,5));
+
+const game={
+  coins:0, unlocked:1, level:null, li:0, queue:[], cur:null,
+  stats:null, patTimer:null, patLeft:0, controlUsed:false,
+  resolvedDefects:new Set(), results:[],   // résultats par niveau
+
+  /* ---- accueil ---- */
+  renderHome(){
+    $("chipLvl").textContent="🏠";
+    const box=$("lvlList"); box.innerHTML="";
+    LEVELS.forEach((L,i)=>{
+      const done=this.results[i];
+      const locked=i+1>this.unlocked;
+      box.insertAdjacentHTML("beforeend",`
+        <div class="lvlrow ${locked?"locked":""}" ${locked?"":`onclick="game.start(${i})"`} style="cursor:${locked?"default":"pointer"}">
+          <div class="num">${locked?"🔒":L.icon}</div>
+          <div class="info"><b>Niveau ${L.id} — ${L.title}</b><span>${L.subtitle}</span></div>
+          <div class="stars">${done?stars(done.pct):""}</div>
+        </div>`);
+    });
+    show("screen-home");
+  },
+  startNext(){ this.start(Math.min(this.unlocked,LEVELS.length)-1); },
+
+  /* ---- intro niveau ---- */
+  start(i){
+    this.level=LEVELS[i]; this.li=i;
+    $("chipLvl").textContent=`Niv. ${this.level.id}`;
+    $("introContent").innerHTML=`
+      <div class="hero" style="padding-top:14px">
+        <div class="logo">${this.level.icon}</div>
+        <h2 style="font-size:26px">Niveau ${this.level.id}<br/>${this.level.title}</h2>
+      </div>
+      <div class="card">${this.level.intro}</div>
+      ${this.level.ref?`<div class="card" style="background:var(--secondary-fixed);border-color:var(--secondary)"><h3 style="color:var(--secondary)">📖 Outil disponible</h3><p>Le <b>référentiel d'adresses</b> est consultable à tout moment pendant la partie.</p></div>`:""}
+      <button class="btn big" style="margin-top:16px" onclick="game.play()">C'EST PARTI !</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="game.renderHome()">← Retour</button>`;
+    show("screen-intro");
+  },
+
+  /* ---- boucle de jeu ---- */
+  play(){
+    this.queue=this.level.letters.map(l=>({...l}));
+    this.stats={ok:0,ko:0,rejOk:0,total:this.queue.length,coinsStart:this.coins};
+    if(this.li<3) this.resolvedDefects.clear();
+    $("controls").classList.toggle("on",!!this.level.controls);
+    $("btnRef").style.display=this.level.ref?"":"none";
+    show("screen-game");
+    this.nextLetter();
+  },
+
+  nextLetter(){
+    clearInterval(this.patTimer);
+    if(!this.queue.length){ this.endLevel(); return; }
+    this.cur=this.queue.shift();
+    this.controlUsed=false;
+    const idx=this.stats.total-this.queue.length;
+    $("hudProgress").textContent=`${idx}/${this.stats.total}`;
+    $("hudScore").textContent=`✓${this.stats.ok+this.stats.rejOk} ✗${this.stats.ko}`;
+
+    // ticket avant la lettre ?
+    if(this.cur.ticketBefore && !this.cur._tbDone){
+      this.cur._tbDone=true; this.queue.unshift(this.cur);
+      const tid=this.cur.ticketBefore;
+      this.cur=null;
+      this.openTicket(tid); return;
+    }
+    // défaut déjà corrigé à la source ?
+    if(this.cur.defect && this.resolvedDefects.has(this.cur.defect)){
+      Object.assign(this.cur,this.cur.fix||{});
+      this.cur.defect=null; this.cur.stale=false; this.cur._autofixed=true;
+    }
+    this.renderLetter();
+    this.startPatience();
+  },
+
+  renderLetter(){
+    const c=this.cur;
+    $("customerFace").textContent=FACES[Math.floor(Math.random()*FACES.length)];
+    $("bubble").textContent="« "+c.say+" »";
+    const set=(id,val)=>{ const el=$(id);
+      el.className=el.className.replace(/ (missing|corrected|suspect)/g,"");
+      if(!val){ el.textContent="— manquant —"; el.classList.add("missing"); }
+      else el.textContent=val;
+    };
+    set("fName",c.name); set("fStreet",c.street); set("fCp",c.cp); set("fCity",c.city);
+    // incohérence visible : CP vs ville
+    if(c.cp && c.city){
+      const pref=c.cp.slice(0,2), exp=Object.values(CITIES).find(x=>x.label.toLowerCase()===c.city.toLowerCase());
+      if(exp && exp.cp!==pref){ $("fCp").classList.add("suspect"); $("fCity").classList.add("suspect"); }
+    }
+    const z=$("envStampZone"); z.innerHTML="";
+    if(this.level.controls){
+      z.innerHTML = c.stale
+        ? `<span class="envtag stale">MàJ&nbsp;2019</span>`
+        : `<span class="envtag fresh">MàJ&nbsp;2026</span>`;
+    }
+    if(c._autofixed) z.innerHTML+=`<span class="envtag fixed">✔ corrigé à la source</span>`;
+    const env=$("envelope"); env.classList.remove("out-good","out-bad","shake");
+  },
+
+  startPatience(){
+    const total=this.level.patience; this.patLeft=total;
+    const bar=$("patienceBar"); bar.style.width="100%"; bar.classList.remove("low");
+    this.patTimer=setInterval(()=>{
+      this.patLeft-=.25;
+      const pct=Math.max(0,this.patLeft/total*100);
+      bar.style.width=pct+"%";
+      if(pct<30) bar.classList.add("low");
+      if(this.patLeft<=5 && Math.abs(this.patLeft%1)<.24) sfx.tick();
+      if(this.patLeft<=0){
+        clearInterval(this.patTimer);
+        this.fail("⏰ Trop tard, le client est parti !<br/><small>Lettre non traitée = lettre perdue.</small>");
+      }
+    },250);
+  },
+
+  /* ---- actions joueur ---- */
+  deliver(bin){
+    if(!this.cur) return;
+    const c=this.cur;
+    if(c.defect){ // défaut non corrigé
+      this.fail(`💥 Lettre perdue en route !<br/><small>${defectName(c.defect)} non traité${c.defect==="incomplete"?"e":"e"} — le facteur n'a pas pu livrer.</small>`);
+      return;
+    }
+    if(bin===c.answer){
+      this.stats.ok++; this.addCoins(100);
+      this.success(`📬 Livrée à ${CITIES[bin].label} ! +100 🪙`);
+    }else if(c.answer==="reject"){
+      this.fail(`💥 Lettre perdue !<br/><small>Cette lettre était impossible à livrer : il fallait la retourner à l'expéditeur.</small>`);
+    }else{
+      this.fail(`💥 Mauvaise ville !<br/><small>Elle est partie à ${CITIES[bin].label}… puis a fini au rebut.</small>`);
+    }
+  },
+  reject(){
+    if(!this.cur) return;
+    if(this.cur.answer==="reject"){
+      this.stats.rejOk++; this.addCoins(50);
+      this.success("↩️ Retour expéditeur justifié ! +50 🪙<br/><small>Refuser une donnée non conforme, c'est aussi de la gouvernance.</small>");
+    }else{
+      this.fail(`🙅 Le client est furieux !<br/><small>Cette lettre était livrable${this.level.ref?" (vérifiez le référentiel !)":""}.</small>`);
+    }
+  },
+  applyControl(type){
+    if(!this.cur) return;
+    const c=this.cur;
+    if(c.defect===type){
+      Object.assign(c,c.fix||{});
+      c.defect=null; c.stale=false; c._corrected=true;
+      this.renderLetter();
+      ["fCp","fCity","fStreet"].forEach(id=>{ if(c.fix&&Object.keys(c.fix).some(k=>({cp:"fCp",city:"fCity",street:"fStreet"}[k]===id))) $(id).classList.add("corrected"); });
+      sfx.good();
+      this.toast(`✅ ${defectName(type)} détecté${type==="incomplete"?"e":"e"} et corrigé via le référentiel !<br/><small>Vous pouvez trier la lettre.</small>`,"good",1600);
+      if(c.ticketAfter && !c._taDone){ c._taDone=true; setTimeout(()=>this.openTicket(c.ticketAfter),1700); }
+    }else{
+      this.addCoins(-20); sfx.bad();
+      $("envelope").classList.add("shake");
+      this.toast(`🔍 Contrôle « ${defectName(type)} » : rien détecté. −20 🪙<br/><small>${c.defect?"Un autre défaut se cache…":"Cette lettre est peut-être déjà propre ?"}</small>`,"bad",1600);
+    }
+  },
+
+  success(msg){
+    clearInterval(this.patTimer);
+    sfx.good(); sfx.coin();
+    $("envelope").classList.add("out-good");
+    this.toast(msg,"good",1300);
+    const cur=this.cur; this.cur=null;
+    setTimeout(()=>this.nextLetter(),1350);
+  },
+  fail(msg){
+    clearInterval(this.patTimer);
+    this.stats.ko++; this.addCoins(-50);
+    sfx.bad();
+    $("envelope").classList.add("out-bad");
+    this.toast(msg+"<br/><small>−50 🪙</small>","bad",1900);
+    this.cur=null;
+    setTimeout(()=>this.nextLetter(),1950);
+  },
+  toast(msg,cls,dur){
+    const t=$("toast");
+    t.innerHTML=msg; t.className="show "+(cls||"");
+    clearTimeout(t._h);
+    t._h=setTimeout(()=>t.classList.remove("show"),dur||1500);
+  },
+  addCoins(n){
+    this.coins=Math.max(0,this.coins+n);
+    $("coins").textContent=this.coins.toLocaleString("fr-FR");
+  },
+
+  /* ---- référentiel ---- */
+  openRef(){
+    const list=$("refList"); list.innerHTML="";
+    const cur=this.cur;
+    REFERENTIEL.forEach(r=>{
+      const hl=cur && refByName(cur.name)===r;
+      list.insertAdjacentHTML("beforeend",`
+        <div class="refrow ${hl?"hl":""}">
+          <b>${r.name}</b>
+          <span class="addr">${r.street}<br/>${r.cp} ${r.city}${r.moved?`<span class="moved">${r.moved}</span>`:""}</span>
+        </div>`);
+    });
+    $("modal-ref").classList.add("open");
+  },
+
+  /* ---- tickets (niveau 4) ---- */
+  openTicket(tid){
+    clearInterval(this.patTimer);
+    const T=TICKETS[tid];
+    $("ticketDesc").innerHTML=T.desc;
+    $("ticketFeedback").textContent="";
+    const box=$("ticketRoles"); box.innerHTML="";
+    ROLES.forEach(r=>{
+      const el=document.createElement("div");
+      el.className="rolecard";
+      el.innerHTML=`<div class="ric">${r.ic}</div><div><b>${r.name}</b><span>${r.desc}</span></div>`;
+      el.onclick=()=>{
+        if(r.id===T.answer){
+          sfx.good(); sfx.coin();
+          this.addCoins(T.bonus||150);
+          if(T.effect) this.resolvedDefects.add(T.effect);
+          $("modal-ticket").classList.remove("open");
+          this.toast(T.success+`<br/><small>+${T.bonus||150} 🪙</small>`,"good",3400);
+          setTimeout(()=>{ if(this.cur){this.renderLetter();this.startPatience();} else this.nextLetter(); },3450);
+        }else{
+          sfx.bad(); this.addCoins(-30);
+          el.classList.add("wrong");
+          $("ticketFeedback").innerHTML=T.wrong[r.id]+" <b>(−30 🪙)</b>";
+          setTimeout(()=>el.classList.remove("wrong"),600);
+        }
+      };
+      box.appendChild(el);
+    });
+    $("modal-ticket").classList.add("open");
+  },
+
+  /* ---- fin de niveau ---- */
+  endLevel(){
+    clearInterval(this.patTimer);
+    const s=this.stats, L=this.level;
+    const handled=s.ok+s.rejOk;
+    const pct=Math.round(handled/s.total*100);
+    this.results[this.li]={pct};
+    if(this.li+1===this.unlocked && this.unlocked<LEVELS.length) this.unlocked++;
+    const gained=this.coins-s.coinsStart;
+    sfx.fanfare();
+    const last=this.li===LEVELS.length-1;
+    $("endContent").innerHTML=`
+      <div class="hero" style="padding-top:10px">
+        <div class="logo">${pct>=80?"🏆":pct>=50?"👏":"😅"}</div>
+        <h2 style="font-size:24px">Niveau ${L.id} terminé !</h2>
+        <div class="stars-big">${stars(pct)}</div>
+      </div>
+      <div class="bigscore">
+        <div class="scorebox good"><div class="n">${s.ok}</div><div class="l">livrées</div></div>
+        <div class="scorebox mid"><div class="n">${s.rejOk}</div><div class="l">refus justifiés</div></div>
+        <div class="scorebox bad"><div class="n">${s.ko}</div><div class="l">perdues</div></div>
+        <div class="scorebox mid"><div class="n">${gained>=0?"+":""}${gained}</div><div class="l">🪙 gagnées</div></div>
+      </div>
+      ${L.id===1?`<div class="card" style="border-color:var(--error);background:var(--error-container)">
+        <h3 style="color:var(--error)">😤 Frustrant, non ?</h3>
+        <p>C'était voulu : sur ${s.total} lettres, <b>seules ${L.maxDeliverable} étaient réellement triables</b>, même pour un facteur parfait. <b>Le problème n'était pas vous — c'étaient les données.</b></p></div>`:""}
+      <div class="lesson"><h4>💡 Ce qu'il faut retenir</h4><p>${L.lesson.what}</p></div>
+      <div class="bridge"><h4>🏢 Et dans votre entreprise ?</h4><p>${L.lesson.bridge}</p></div>
+      ${last
+        ?`<button class="btn big green" style="margin-top:16px" onclick="game.final()">🏁 VOIR LE BILAN FINAL</button>`
+        :`<button class="btn big" style="margin-top:16px" onclick="game.start(${this.li+1})">NIVEAU SUIVANT →</button>`}
+      <button class="btn big ghost" style="margin-top:10px" onclick="game.start(${this.li})">↻ Rejouer ce niveau</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="game.renderHome()">🏠 Accueil</button>`;
+    show("screen-end");
+  },
+
+  /* ---- écran final ---- */
+  final(){
+    $("chipLvl").textContent="🏆";
+    sfx.fanfare();
+    confetti();
+    $("finalContent").innerHTML=`
+      <div class="hero" style="padding-top:10px">
+        <div class="logo">🏆</div>
+        <h2 style="font-size:26px">Bureau de poste sauvé !</h2>
+        <p class="tag">Total : <b>${this.coins.toLocaleString("fr-FR")} 🪙</b></p>
+      </div>
+      <div class="card">
+        <h3>🗺️ Du bureau de poste… à votre entreprise</h3>
+        <table class="map">
+          <tr class="hd"><td>Dans le jeu</td><td>Chez vous</td></tr>
+          <tr><td>✉️ Les lettres</td><td>Commandes, clients, factures, dossiers patients…</td></tr>
+          <tr><td>📖 Le référentiel d'adresses</td><td>Référentiels maîtres / MDM, glossaire métier</td></tr>
+          <tr><td>📏 « Adresse valide = 4 champs »</td><td>Définitions et règles de gestion partagées</td></tr>
+          <tr><td>🧩 🕐 ⚖️ Les 3 contrôles</td><td>Contrôles qualité : complétude, fraîcheur, cohérence…</td></tr>
+          <tr><td>💥 Les lettres perdues</td><td>Commandes non facturées, relances impossibles, décisions faussées</td></tr>
+          <tr><td>🎫 Les tickets</td><td>Processus de remontée des incidents de qualité de données</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>🧑‍🤝‍🧑 Les rôles, en une phrase</h3>
+        <ul>
+          <li>🙋 <b>Consommateur</b> — utilise la donnée et signale les problèmes ;</li>
+          <li>📐 <b>Data Steward métier</b> — définit et documente les règles ;</li>
+          <li>🔧 <b>Data Steward IT</b> — implémente les contrôles, répare les flux ;</li>
+          <li>👑 <b>Data Owner</b> — décide pour son jeu de données (règles, accès) ;</li>
+          <li>🏛️ <b>Domain Owner</b> — arbitre entre domaines.</li>
+        </ul>
+      </div>
+      <div class="bridge">
+        <h4>❓ Trois questions pour ouvrir le débat</h4>
+        <ul>
+          <li>Quelles sont les « lettres perdues » de votre organisation ?</li>
+          <li>Où est votre « référentiel d'adresses » — et qui le maintient ?</li>
+          <li>Qui joue aujourd'hui chacun des 5 rôles… et qui devrait ?</li>
+        </ul>
+      </div>
+      <button class="btn big" style="margin-top:16px" onclick="game.replay()">↻ REJOUER</button>`;
+    show("screen-final");
+  },
+  replay(){
+    this.coins=0; this.addCoins(0);
+    this.results=[]; this.resolvedDefects.clear();
+    this.renderHome();
+  }
+};
+
+function defectName(d){return {incomplete:"Complétude",obsolete:"Fraîcheur",incoherent:"Cohérence"}[d]||d;}
+function stars(pct){return pct>=90?"⭐⭐⭐":pct>=65?"⭐⭐":pct>=35?"⭐":"—";}
+function confetti(){
+  const colors=["#ff9d00","#2e5bff","#f9e500","#ba1a1a","#1e7d32","#885200"];
+  for(let i=0;i<50;i++){
+    const c=document.createElement("div");
+    c.className="confetto";
+    c.style.left=Math.random()*100+"%";
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";
+    c.style.animationDelay=(Math.random()*1.2)+"s";
+    $("particles").appendChild(c);
+    setTimeout(()=>c.remove(),5500);
+  }
+}
+
+game.renderHome();
+</script>
+</body>
+</html>
