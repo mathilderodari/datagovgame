@@ -161,14 +161,17 @@ header h1 small{display:block;font-size:8.5px;font-weight:700;color:var(--parch-
 .tool.locked{opacity:.45;}
 .tool.on{border-color:var(--emerald);color:var(--emerald);background:#16382b;}
 #shelf{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
   background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-radius:16px;padding:8px;
-  border:3px solid #4a2c15;box-shadow:inset 0 4px 8px rgba(0,0,0,.35);min-height:170px;align-content:start;
+  border:3px solid #4a2c15;box-shadow:inset 0 4px 8px rgba(0,0,0,.35);align-content:start;
 }
 .ing{
   background:var(--parch);border-radius:11px;padding:5px 3px 3px;text-align:center;cursor:pointer;position:relative;
   border:2.5px solid var(--parch-deep);transition:transform .12s;height:77px;display:flex;flex-direction:column;justify-content:space-between;
 }
+.ing.empty{background:#2b2049;border-style:dashed;border-color:#5a4590;cursor:default;justify-content:center;}
+.ing.empty .wait{font-size:10px;font-weight:800;color:var(--parch-dim);opacity:.75;line-height:1.3;}
+.ing.empty .em{opacity:.28;font-size:21px;}
 .ing:active{transform:scale(.93);}
 .ing .em{font-size:25px;line-height:1.15;transition:filter .5s, transform .5s;}
 .ing .tag{
@@ -227,6 +230,33 @@ header h1 small{display:block;font-size:8.5px;font-weight:700;color:var(--parch-
 #btnTrashHand{font-size:10px;padding:5px 9px;border-radius:.7rem;display:none;}
 #hint{
   flex:0 0 auto;text-align:center;font-size:11.5px;font-weight:800;color:var(--gold);padding:3px 10px 7px;min-height:24px;
+}
+
+/* ───── écrans courts : on comprime sans jamais rogner la zone de jeu ───── */
+@media (max-height:760px){
+  #decor{display:none;}
+  #customers{min-height:104px;padding-top:3px;}
+  .cust .face{font-size:25px;}
+  #shelf{min-height:148px;gap:6px;padding:7px;}
+  .ing{height:68px;}
+  .ing .em{font-size:22px;}
+  .cslot{width:46px;height:46px;font-size:23px;}
+  #cauldronEmoji{font-size:38px;}
+  #hand{width:64px;height:72px;}
+  #hand .pot{font-size:25px;}
+  #brewZone{padding:8px;margin-top:3px;}
+  #btnBrew{padding:8px 13px;font-size:12.5px;}
+  #hint{min-height:18px;padding:2px 10px 5px;font-size:10.5px;}
+  #diag{min-height:24px;}
+}
+@media (max-height:640px){
+  #customers{min-height:94px;}
+  #shelf{min-height:132px;}
+  .ing{height:60px;}
+  .ing .tag{font-size:7.5px;min-height:12px;}
+  header{padding:6px 12px;}
+  header .avatar{width:32px;height:32px;font-size:18px;}
+  .screen{top:54px;}
 }
 
 /* ───── fx ───── */
@@ -562,9 +592,9 @@ const TICKETS = [
    desc:"Herboristes et Chasseurs n'utilisent <b>pas les mêmes noms</b> : leurs étiquettes se contredisent sur vos bocaux.",
    ok:"🏛️ Le Conseil impose une nomenclature unique aux deux guildes. Fini les étiquettes mensongères — corrigé à la source !",
    wrong:{scribe:"📐 « J'ai documenté les deux nomenclatures… mais trancher entre deux guildes me dépasse. »", artif:"🔧 « Rien à réparer : chacun étiquette “correctement”… dans SA langue. »", maitre:"👑 « Mon autorité s'arrête à ma réserve. Deux guildes, ça se tranche au-dessus. »"}},
-  {id:"T4", answer:"maitre", effect:null, bonus:40,
+  {id:"T4", answer:"maitre", effect:null, bonus:25,
    desc:"Votre apprenti veut <b>piocher librement</b> dans la réserve d'ingrédients rares pour ses expériences.",
-   ok:"👑 Le Maître accorde un accès encadré : 2 ingrédients par lune, sous inventaire. La donnée circule, sous contrôle. +40 🪙",
+   ok:"👑 Le Maître accorde un accès encadré : 2 ingrédients par lune, sous inventaire. La donnée circule, sous contrôle.",
    wrong:{scribe:"📐 « Je documente qui a accès… je ne le décide pas. »", artif:"🔧 « Je peux forger une clé — dès que le Maître aura dit oui ! »", conseil:"🏛️ « L'accès à UNE réserve ? C'est la décision de SON maître. »"}},
 ];
 
@@ -575,35 +605,35 @@ const TOOLS = {
 };
 
 const DAYS = [
-  {id:1, icon:"🌪️", name:"Le Chaos", goal:35,
+  {id:1, icon:"🌪️", name:"Le Chaos", goal:45,
    sub:"Servez les aventuriers. Débrouillez-vous.",
    customers:6, vague:true, patience:44, spawnGap:8, decay:1.7,
-   pollution:{rot:.24, mismatch:.16, unlabeled:.16},
+   pollution:{rot:.22, mismatch:.12, unlabeled:.14},
    lesson:"📖 Sans définition écrite, servir devient un jeu de hasard.",
    shop:{key:"codex", ic:"📖", name:"Le Codex des Recettes", price:40,
      desc:"La définition officielle de chaque potion : les commandes deviennent claires, les recettes aussi."},
    replay:true},
-  {id:2, icon:"📖", name:"Le Codex", goal:70,
+  {id:2, icon:"📖", name:"Le Codex", goal:55,
    sub:"Les commandes sont claires. Les livraisons… toujours pas.",
    customers:7, vague:false, patience:38, spawnGap:8, decay:1.7,
-   pollution:{rot:.30, mismatch:.20, unlabeled:.18},
+   pollution:{rot:.24, mismatch:.12, unlabeled:.14},
    lesson:"🔍 Définir ne suffit pas : la mauvaise qualité entre encore par la porte des livraisons.",
    shop:{key:"inspect", ic:"🔍", name:"Le Poste d'Inspection", price:60,
      desc:"Contrôlez chaque livraison AVANT qu'elle touche vos étagères : pourri, sans étiquette, incohérent → refusé."}},
-  {id:3, icon:"🔍", name:"L'Inspection", goal:90,
+  {id:3, icon:"🔍", name:"L'Inspection", goal:80,
    sub:"Inspectez les caisses AVANT de les accepter.",
    customers:8, vague:false, patience:36, spawnGap:7.5, decay:1.7,
-   pollution:{rot:.34, mismatch:.24, unlabeled:.20},
+   pollution:{rot:.30, mismatch:.20, unlabeled:.18},
    lesson:"🧑‍🤝‍🧑 Vous filtrez sans fin… le fournisseur, lui, continue. Il faut corriger À LA SOURCE.",
    shop:{key:"guild", ic:"🏰", name:"La Charte de la Guilde", price:80,
      desc:"Recrutez les rôles de la gouvernance : chaque problème récurrent sera réglé une fois pour toutes."}},
-  {id:4, icon:"🏰", name:"La Guilde", goal:110,
+  {id:4, icon:"🏰", name:"La Guilde", goal:105,
    sub:"Les problèmes reviennent ? Confiez-les au bon rôle.",
    customers:8, vague:false, patience:36, spawnGap:8, decay:1.7,
    pollution:{rot:.30, mismatch:.22, unlabeled:.20}, tickets:true,
    lesson:"⚙️ Un problème bien routé disparaît pour toujours. Moins de pompiers, plus de plombiers.",
    shop:null},
-  {id:5, icon:"⚡", name:"Le Grand Rush", goal:150,
+  {id:5, icon:"⚡", name:"Le Grand Rush", goal:120,
    sub:"Tout est en place. Prouvez-le : grosse affluence !",
    customers:10, vague:false, patience:30, spawnGap:5.5, decay:.45,
    pollution:{rot:0, mismatch:0, unlabeled:0}, certified:true,
@@ -654,15 +684,16 @@ function confetti(){
     c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=(Math.random()*1)+"s";
     $("phone").appendChild(c);setTimeout(()=>c.remove(),5000);}
 }
-function starsFor(g,goal){return g>=goal*1.8?3:g>=goal*1.3?2:g>=goal?1:0;}
+const STAR2=1.15, STAR3=1.6;
+function starsFor(g,goal){return g>=goal*STAR3?3:g>=goal*STAR2?2:g>=goal?1:0;}
 function starStr(n){return "⭐".repeat(n)+"·".repeat(3-n);}
 
 let IID=0;
-function makeIngredient(pollution,decay){
-  const kind=rnd(KINDS);
-  const ing={id:++IID, kind, tagKind:kind, labeled:true, fresh:100, decay};
+/* Le bocal porte l'étiquette `slotKind`. Son CONTENU (kind) peut différer : c'est l'incohérence. */
+function makeIngredient(slotKind,pollution,decay){
+  const ing={id:++IID, kind:slotKind, tagKind:slotKind, labeled:true, fresh:100, decay};
   const r=Math.random();
-  if(r<pollution.mismatch){ let o; do{o=rnd(KINDS);}while(o===kind); ing.tagKind=o; }
+  if(r<pollution.mismatch){ let o; do{o=rnd(KINDS);}while(o===slotKind); ing.kind=o; }
   else if(r<pollution.mismatch+pollution.unlabeled){ ing.labeled=false; }
   else if(r<pollution.mismatch+pollution.unlabeled+pollution.rot){ ing.fresh=18+Math.random()*32; }
   return ing;
@@ -705,7 +736,7 @@ const G={
       </div>
       ${d.goal?`<div class="card" style="text-align:center"><h3>🎯 Objectif du jour</h3>
         <p style="font-size:22px;font-family:'Space Grotesk',monospace;font-weight:700;color:var(--gold-deep)">${d.goal} 🪙</p>
-        <p style="font-size:11.5px;color:var(--ink-soft);margin-top:3px">⭐ ${d.goal} · ⭐⭐ ${Math.round(d.goal*1.3)} · ⭐⭐⭐ ${Math.round(d.goal*1.8)}</p></div>`:""}
+        <p style="font-size:11.5px;color:var(--ink-soft);margin-top:3px">⭐ ${d.goal} · ⭐⭐ ${Math.round(d.goal*STAR2)} · ⭐⭐⭐ ${Math.round(d.goal*STAR3)}</p></div>`:""}
       ${prev?`<div class="card" style="border-color:var(--red)"><p style="text-align:center;font-size:13px">Votre premier essai : <b style="color:var(--red)">${prev.served} servis, ${prev.lost} perdus, ${prev.gold} 🪙</b></p></div>`:""}
       ${d.id===1&&!replay?`<div class="card"><p style="text-align:center">🧺 2 ingrédients → 🫕 PRÉPARER → 🙋 servir<br/><span style="font-size:12px;color:var(--ink-soft)">Surveillez la fraîcheur… tout finit par pourrir 🪰</span></p></div>`:""}
       ${d.id===3?`<div class="card"><p style="text-align:center">🔍 À chaque livraison : <b>✓ accepter</b> ou <b>✗ refuser</b> chaque caisse.</p></div>`:""}
@@ -719,23 +750,31 @@ const G={
   play(i,replay){
     const d=DAYS[i];
     if(d.golem){ this.golemShow(); return; }
+    const self=this;
     this.state={
       di:i, day:d, replay:!!replay, paused:false,
-      customers:[null,null,null], shelf:[], cauldron:[], hand:null,
+      customers:[null,null,null], pantry:[], cauldron:[], hand:null,
       spawned:0, resolved:0, served:0, lost:0, wasted:0, vagueCount:0,
       goldStart:this.gold, earned:0,
-      losses:{}, spawnT:1.0, deliverT:d.id>=3?12:15,
+      losses:{}, spawnT:1.0, cartT:0,
       ticketQueue:d.tickets?TICKETS.slice():[], ticketT:d.tickets?11:1e9,
       effects:new Set(), tut:(d.id===1&&!replay)?0:-1,
+      pollutionNow(){
+        if(this.day.certified) return {rot:0,mismatch:0,unlabeled:0};
+        const p={...this.day.pollution};
+        if(this.effects.has("unlabeled"))p.unlabeled=0;
+        if(this.effects.has("mismatch"))p.mismatch=0;
+        if(this.effects.has("rot"))p.rot=0;
+        return p;
+      },
     };
     if(d.certified) this.state.effects=new Set(["unlabeled","rot","mismatch"]);
     $("hudDay").textContent=`Jour ${d.id}`;
     $("hudLeft").textContent=`👥 ${d.customers}`;
     $("customers").innerHTML='<div class="cust empty"></div><div class="cust empty"></div><div class="cust empty"></div>';
-    $("shelf").innerHTML="";$("stagefx").innerHTML="";$("diag").innerHTML="";
-    this.renderGoal();this.renderTools();this.renderCauldron();this.renderHand();this.renderHint();
-    const p0=d.certified?{rot:0,mismatch:0,unlabeled:0}:d.pollution;
-    for(let k=0;k<6;k++) this.shelfAdd(makeIngredient(p0,d.decay));
+    $("stagefx").innerHTML="";$("diag").innerHTML="";
+    this.renderGoal();this.renderTools();this.renderCauldron();this.renderHand();
+    this.buildPantry();this.renderHint();
     show("s-game");
     clearInterval(this._tick);
     this._tick=setInterval(()=>this.tick(),100);
@@ -793,13 +832,14 @@ const G={
   tick(){
     const s=this.state; if(!s||s.paused) return;
     const d=s.day;
-    for(const ing of s.shelf){
+    s.pantry.forEach((slot,i)=>{
+      if(!slot.ing) return;
+      const ing=slot.ing;
       const before=freshState(ing.fresh);
       const dec=s.effects.has("rot")? ing.decay*0.25 : ing.decay;
       ing.fresh=Math.max(0,ing.fresh-dec*0.1);
-      const after=freshState(ing.fresh);
-      if(before!==after) this.updateIngCard(ing); else this.updateFbar(ing);
-    }
+      if(before!==freshState(ing.fresh)) this.updateSlot(i); else this.updateFbar(i);
+    });
     s.customers.forEach((c,slot)=>{
       if(!c||c.done) return;
       c.patience-=0.1;
@@ -814,12 +854,12 @@ const G={
         else s.spawnT=1.5;
       }
     }
-    /* livraisons : tant que la journée n'est pas finie (correctif : plus de rupture de stock) */
-    s.deliverT-=0.1;
-    if(s.deliverT<=0 && s.shelf.length<=5 && s.resolved<d.customers){
-      s.deliverT=this.upgrades.inspect?15:18;
-      this.delivery();
-    }
+    /* réappro : une charrette part dès que 2 bocaux sont vides, et remplit tout ce qui manque */
+    const empties=s.pantry.filter(x=>!x.ing).length;
+    if(empties>=2){
+      s.cartT+=0.1;
+      if(s.cartT>=2.2){ s.cartT=0; this.delivery(); }
+    }else s.cartT=0;
     if(s.ticketQueue.length){
       s.ticketT-=0.1;
       if(s.ticketT<=0){ this.openTicket(s.ticketQueue.shift()); s.ticketT=24; }
@@ -875,42 +915,60 @@ const G={
     },900);
   },
 
-  /* ─── étagère ─── */
-  shelfAdd(ing){
+  /* ─── placard : 6 bocaux fixes, un par ingrédient ─── */
+  buildPantry(){
     const s=this.state;
-    if(s.shelf.length>=8) return;
-    s.shelf.push(ing);
-    const card=document.createElement("div");
-    card.id="ing"+ing.id;
-    card.onclick=(e)=>{ if(e.target.classList.contains("x"))this.trashIng(ing.id); else this.toCauldron(ing.id); };
-    $("shelf").appendChild(card);
-    this.fillIngCard(ing,card);
+    s.pantry=KINDS.map(k=>({kind:k, ing:makeIngredient(k,s.pollutionNow(),s.day.decay), wait:0}));
+    const shelf=$("shelf");shelf.innerHTML="";
+    s.pantry.forEach((slot,i)=>{
+      const card=document.createElement("div");
+      card.id="slot"+i;
+      card.onclick=e=>{ if(e.target.classList.contains("x"))this.trashSlot(i); else this.toCauldron(i); };
+      shelf.appendChild(card);
+    });
+    this.renderPantry();
   },
-  fillIngCard(ing,card){
-    const st=freshState(ing.fresh);
-    const mism=ing.labeled&&ing.tagKind!==ing.kind;
+  renderPantry(){ this.state.pantry.forEach((_,i)=>this.updateSlot(i)); },
+  updateSlot(i){
+    const s=this.state,slot=s.pantry[i],card=$("slot"+i);
+    if(!card)return;
+    if(!slot.ing){
+      card.className="ing empty";
+      card.innerHTML=`<div class="em">${ING[slot.kind].e}</div><div class="wait">réappro…</div>`;
+      return;
+    }
+    const ing=slot.ing, st=freshState(ing.fresh);
+    /* l'étiquette mensongère n'est repérable QUE si l'on contrôle la qualité */
+    const mism=this.upgrades.inspect && ing.labeled && ing.tagKind!==ing.kind;
     card.className="ing "+st+(mism?" mismatch":"")+(ing.labeled?"":" unlabeled");
-    const em=ing.labeled?ING[ing.kind].e:"🎒";
+    const em=ing.labeled?ING[ing.tagKind].e:"🎒";
     const tag=ing.labeled?ING[ing.tagKind].n:"???";
     card.innerHTML=`<div class="warn">⚠️</div><div class="flies">🪰</div><div class="em">${em}</div>
       <div class="tag">${tag}</div><div class="fbar"><i style="width:${ing.fresh}%"></i></div><div class="x">✕</div>`;
   },
-  updateIngCard(ing){const c=$("ing"+ing.id);if(c)this.fillIngCard(ing,c);},
-  updateFbar(ing){const c=$("ing"+ing.id);if(c){const b=c.querySelector(".fbar i");if(b)b.style.width=ing.fresh+"%";}},
-  trashIng(id){
-    const s=this.state,i=s.shelf.findIndex(x=>x.id===id); if(i<0)return;
-    s.shelf.splice(i,1);const c=$("ing"+id);
-    if(c){c.style.transition="all .25s";c.style.transform="scale(0) rotate(40deg)";setTimeout(()=>c.remove(),250);}
-    sfx.pick();
+  updateFbar(i){
+    const slot=this.state.pantry[i],card=$("slot"+i);
+    if(!card||!slot.ing)return;
+    const b=card.querySelector(".fbar i"); if(b)b.style.width=slot.ing.fresh+"%";
+  },
+  emptySlot(i){
+    const s=this.state,slot=s.pantry[i];
+    slot.ing=null; slot.wait=0;
+    this.updateSlot(i);
+  },
+  trashSlot(i){
+    const s=this.state;
+    if(!s.pantry[i].ing)return;
+    this.emptySlot(i);sfx.pick();
   },
 
   /* ─── chaudron ─── */
-  toCauldron(id){
-    const s=this.state;
+  toCauldron(i){
+    const s=this.state,slot=s.pantry[i];
+    if(!slot||!slot.ing)return;
     if(s.cauldron.length>=2){toast("Le chaudron est plein !","bad",900);return;}
-    const i=s.shelf.findIndex(x=>x.id===id); if(i<0)return;
-    s.cauldron.push(s.shelf.splice(i,1)[0]);
-    const c=$("ing"+id); if(c)c.remove();
+    s.cauldron.push(slot.ing);
+    this.emptySlot(i);
     sfx.pick();this.renderCauldron();this.renderHint();
   },
   renderCauldron(){
@@ -918,8 +976,13 @@ const G={
     document.querySelectorAll(".cslot").forEach((el,i)=>{
       const ing=s.cauldron[i];
       el.className="cslot"+(ing?" filled":"");
-      el.textContent=ing?(ing.labeled?ING[ing.kind].e:"🎒"):"";
-      el.onclick=ing?()=>{s.cauldron.splice(i,1);this.shelfAdd(ing);this.renderCauldron();this.renderHint();}:null;
+      el.textContent=ing?(ing.labeled?ING[ing.tagKind].e:"🎒"):"";
+      el.onclick=ing?()=>{
+        s.cauldron.splice(i,1);
+        const back=s.pantry.findIndex(p=>p.kind===ing.tagKind&&!p.ing);
+        if(back>=0){s.pantry[back].ing=ing;this.updateSlot(back);}
+        this.renderCauldron();this.renderHint();
+      }:null;
     });
   },
   brew(){
@@ -992,28 +1055,30 @@ const G={
     this.renderHint();
   },
 
-  /* ─── livraisons ─── */
+  /* ─── la charrette du fournisseur ─── */
   delivery(){
-    const s=this.state,d=s.day;
-    const pol=d.certified?{rot:0,mismatch:0,unlabeled:0}:{...d.pollution};
-    if(s.effects.has("unlabeled"))pol.unlabeled=0;
-    if(s.effects.has("mismatch"))pol.mismatch=0;
-    if(s.effects.has("rot"))pol.rot=0;
-    const items=[0,1,2].map(()=>makeIngredient(pol,d.decay));
+    const s=this.state;
+    const pol=s.pollutionNow();
+    const cart=[];
+    s.pantry.forEach((slot,i)=>{ if(!slot.ing) cart.push({i, ing:makeIngredient(slot.kind,pol,s.day.decay), acc:true}); });
+    if(!cart.length) return;
+
     if(this.upgrades.inspect){
-      s.paused=true;s._delivery=items.map(x=>({ing:x,acc:true}));
+      s.paused=true;s._cart=cart;
       const list=$("insList");list.innerHTML="";
-      s._delivery.forEach(row=>{
+      cart.forEach(row=>{
         const ing=row.ing,st=freshState(ing.fresh);
-        const em=ing.labeled?ING[ing.kind].e:"🎒";
+        const truth=ing.labeled&&ing.tagKind!==ing.kind;
+        const em=ing.labeled?ING[ing.tagKind].e:"🎒";
         const tag=ing.labeled?ING[ing.tagKind].n:"???";
         const flags=[];
         if(st!=="fresh")flags.push(st==="rot"?"🪰 pourri":"🥀 flétri");
         if(!ing.labeled)flags.push("🏷️ sans étiquette");
+        if(truth)flags.push(`⚠️ contient en réalité : ${ING[ing.kind].n}`);
         const div=document.createElement("div");
         div.className="insrow acc";
         div.innerHTML=`<div class="em" style="${st==="rot"?"filter:sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.65)":st==="wilt"?"filter:grayscale(.6)":""}">${em}${st==="rot"?'<span class="fl">🪰</span>':""}</div>
-          <div class="nm"><b>Étiquette : ${tag}</b><span>${flags.length?flags.join(" · "):"aspect correct"}</span></div>
+          <div class="nm"><b>Étiquette : ${tag}</b><span>${flags.length?flags.join(" · "):"✅ conforme"}</span></div>
           <div class="tg"><button class="insbtn ok">✓</button><button class="insbtn no">✗</button></div>`;
         div.querySelector(".ok").onclick=()=>{row.acc=true;div.className="insrow acc";sfx.pick();};
         div.querySelector(".no").onclick=()=>{row.acc=false;div.className="insrow ref";sfx.pick();};
@@ -1021,18 +1086,23 @@ const G={
       });
       $("m-inspect").classList.add("open");
     }else{
-      items.forEach(x=>this.shelfAdd(x));
-      floaty("📦 livraison","#f2b418",36,30);
+      cart.forEach(r=>{ s.pantry[r.i].ing=r.ing; this.updateSlot(r.i); });
+      floaty("📦 réappro","#f2b418",36,30);
+      this.renderHint();
     }
   },
   closeInspection(){
     const s=this.state;
     $("m-inspect").classList.remove("open");
     let acc=0,ref=0;
-    (s._delivery||[]).forEach(r=>{ if(r.acc){this.shelfAdd(r.ing);acc++;} else ref++; });
-    s._delivery=null;s.paused=false;
+    (s._cart||[]).forEach(r=>{
+      if(r.acc){ s.pantry[r.i].ing=r.ing; acc++; } else ref++;
+      this.updateSlot(r.i);
+    });
+    s._cart=null;s.paused=false;
     if(ref)floaty(`↩️ ${ref} refusé${ref>1?"s":""}`,"#ff9aa0",30,30);
     if(acc)floaty(`📦 +${acc}`,"#7ff0b0",64,30);
+    this.renderHint();
   },
 
   /* ─── codex ─── */
@@ -1058,11 +1128,16 @@ const G={
       el.innerHTML=`<div class="ric">${r.ic}</div><b>${r.name}</b><span>${r.desc}</span>`;
       el.onclick=()=>{
         if(r.id===T.answer){
-          sfx.good();const b=T.bonus||25;this.addGold(b);s.earned+=b;this.renderGoal();
+          sfx.good();const b=T.bonus||15;this.addGold(b);s.earned+=b;this.renderGoal();
           if(T.effect){
             s.effects.add(T.effect);
-            if(T.effect==="unlabeled")s.shelf.forEach(x=>{if(!x.labeled){x.labeled=true;x.tagKind=x.kind;this.updateIngCard(x);}});
-            if(T.effect==="mismatch")s.shelf.forEach(x=>{if(x.tagKind!==x.kind){x.tagKind=x.kind;this.updateIngCard(x);}});
+            /* le correctif s'applique aussi au stock déjà en rayon */
+            s.pantry.forEach((slot,i)=>{
+              const x=slot.ing; if(!x) return;
+              if(T.effect==="unlabeled"&&!x.labeled){x.labeled=true;x.kind=x.tagKind;}
+              if(T.effect==="mismatch"&&x.kind!==x.tagKind){x.kind=x.tagKind;}
+              this.updateSlot(i);
+            });
           }
           $("m-ticket").classList.remove("open");s.paused=false;
           toast(T.ok,"good",3000);

@@ -15,8 +15,10 @@ Vous tenez une échoppe de potions ; les **ingrédients sont vos données**. En 
 
 - 🪰 les ingrédients **pourrissent** sous vos yeux (fraîcheur) ;
 - 🎒 les sacs « ??? » sans étiquette ont un contenu aléatoire (complétude) ;
-- ⚠️ les étiquettes mensongères font **exploser** le chaudron (cohérence) ;
+- ⚠️ les étiquettes mensongères font **exploser** le chaudron (cohérence) — et elles sont **invisibles tant que vous n'avez pas de contrôle qualité**, ce qui est précisément la leçon ;
 - 🤷 sans Codex, « un élixir ! » peut désigner trois potions (définitions).
+
+Le garde-manger est un **placard fixe de 6 bocaux**, un par ingrédient, réapprovisionné en continu : vous n'êtes jamais bloqué par la pénurie. La seule contrainte est la **qualité** de ce que le fournisseur livre.
 
 Le jeu ne fait jamais de cours. Il enchaîne **échec → diagnostic → correctif → preuve chiffrée** :
 
