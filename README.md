@@ -18,11 +18,21 @@ Vous tenez une échoppe de potions ; les **ingrédients sont vos données**. En 
 - ⚠️ les étiquettes mensongères font **exploser** le chaudron (cohérence) ;
 - 🤷 sans Codex, « un élixir ! » peut désigner trois potions (définitions).
 
+Le jeu ne fait jamais de cours. Il enchaîne **échec → diagnostic → correctif → preuve chiffrée** :
+
+1. **chaque perte est étiquetée par sa cause** et s'accumule dans un bandeau qui se remplit à l'écran — un tableau de bord qualité qui apparaît tout seul ;
+2. **le bilan de journée** en fait un graphique classé (« Pourquoi vous avez perdu ») avec le montant gaspillé ;
+3. **la boutique chiffre le correctif** sur les données de votre propre partie (« ✨ aurait évité 4 pertes aujourd'hui ») ;
+4. **le rejeu du Jour 1 avec le Codex** compare les deux essais côte à côte : mêmes clients, même talent, une définition écrite.
+
+Chaque journée a un **objectif en 🪙 et des étoiles** : on peut gagner, donc l'échec devient une information plutôt qu'une fatalité.
+
 ## 📅 La progression (6 journées, ~20 min)
 
 | Jour | Titre | Ce qu'on apprend |
 |---|---|---|
 | 1 | 🌪️ Le Chaos | Sans gouvernance, l'échec est *par design* — ce ne sont pas les joueurs, ce sont les données |
+| 1↺ | 🔁 La revanche | **Même journée, mêmes clients, avec le Codex** : la comparaison chiffrée qui fait le déclic |
 | 2 | 📖 Le Codex | Les définitions partagées (glossaire métier) rendent les commandes univoques |
 | 3 | 🔍 L'Inspection | Contrôler la qualité **à l'entrée** : complétude, fraîcheur, cohérence |
 | 4 | 🏰 La Guilde | Les rôles : signaler (consommateur), définir (steward métier), réparer (steward IT), décider (data owner), arbitrer (domain owner). Bien routé, un problème disparaît **à la source** |
