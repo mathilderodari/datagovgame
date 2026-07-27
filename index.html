@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Potion Panic — l'Échoppe de l'Alchimiste</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#241b3a; --bg-deep:#1a1230; --panel:#332553; --panel-hi:#413066;
+  --parch:#f7ecd7; --parch-dim:#e9d9b8; --parch-deep:#d9c495;
+  --ink:#2c2138; --ink-soft:#5d4e73;
+  --gold:#f2b418; --gold-deep:#b57e00;
+  --purple:#8b5cf6; --purple-deep:#5b34c4;
+  --emerald:#2fbf71; --emerald-deep:#1d8a4e;
+  --red:#e5484d; --red-deep:#a51e26;
+  --blue:#5b8bf7; --orange:#f28b18;
+  --wood:#6e4527; --wood-hi:#8a5a34;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Rubik','Trebuchet MS',system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 0%, #3b2a63 0%, var(--bg-deep) 75%);
+  color:var(--parch); overflow:hidden; user-select:none; -webkit-user-select:none;
+  display:flex; justify-content:center; align-items:center;
+}
+.mono{font-family:'Space Grotesk',monospace;}
+#phone{
+  width:min(430px,100vw); height:min(930px,100dvh);
+  background:linear-gradient(180deg, #2e2150 0%, var(--bg) 40%, #1e1638 100%);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+@media(min-width:460px){ #phone{border-radius:2rem; border:6px solid #0f0a20;} }
+
+/* ───── header ───── */
+header{
+  flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
+  padding:9px 14px; background:linear-gradient(180deg,var(--wood-hi),var(--wood));
+  border-bottom:4px solid #4a2c15; box-shadow:0 4px 0 rgba(0,0,0,.35); z-index:20;
+}
+header .brand{display:flex;align-items:center;gap:9px;}
+header .avatar{width:38px;height:38px;border-radius:50%;border:3px solid var(--gold);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:21px;}
+header h1{font-size:17px;font-weight:900;color:var(--parch);line-height:1.02;letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.4);}
+header h1 small{display:block;font-size:8.5px;font-weight:700;color:var(--parch-dim);opacity:.9;}
+.chip{
+  display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
+  font-weight:900;font-size:13.5px;font-family:'Space Grotesk',monospace;
+  box-shadow:0 3px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35);
+}
+.chip.gold{background:var(--gold);color:#4a3000;}
+.chip.day{background:var(--purple);color:#fff;}
+.chips{display:flex;gap:7px;}
+
+/* ───── screens ───── */
+.screen{position:absolute;inset:0;top:60px;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{overflow-y:auto;flex:1;padding:16px 18px 30px;}
+
+/* buttons */
+.btn{
+  border:none;cursor:pointer;border-radius:1rem;font-family:inherit;font-weight:900;color:#fff;
+  background-color:var(--purple);
+  box-shadow:0 5px 0 var(--purple-deep), inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .12s cubic-bezier(.175,.885,.32,1.275), box-shadow .12s, filter .12s;
+  background-image:linear-gradient(135deg, rgba(255,255,255,.25) 0%, rgba(255,255,255,0) 55%);
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--purple-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn:disabled{filter:grayscale(.8) opacity(.5);pointer-events:none;}
+.btn.big{width:100%;padding:15px;font-size:17px;}
+.btn.gold{background-color:var(--gold);color:#4a3000;box-shadow:0 5px 0 var(--gold-deep), inset 0 2px 0 rgba(255,255,255,.45);}
+.btn.gold:active{box-shadow:0 1px 0 var(--gold-deep), inset 0 2px 0 rgba(255,255,255,.45);}
+.btn.green{background-color:var(--emerald);box-shadow:0 5px 0 var(--emerald-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.green:active{box-shadow:0 1px 0 var(--emerald-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.red{background-color:var(--red);box-shadow:0 5px 0 var(--red-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.red:active{box-shadow:0 1px 0 var(--red-deep), inset 0 2px 0 rgba(255,255,255,.35);}
+.btn.ghost{background:var(--panel-hi);color:var(--parch-dim);box-shadow:0 4px 0 #241a40, inset 0 2px 0 rgba(255,255,255,.15);}
+.btn.ghost:active{box-shadow:0 1px 0 #241a40, inset 0 2px 0 rgba(255,255,255,.15);}
+
+.card{
+  background:var(--parch);color:var(--ink);border-radius:1.3rem;padding:14px 15px;margin-top:12px;
+  border:3px solid var(--parch-deep);box-shadow:0 6px 0 rgba(0,0,0,.3);
+}
+.card h3{font-size:13.5px;font-weight:900;color:var(--purple-deep);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.card p{font-size:14px;line-height:1.45;font-weight:600;}
+
+.hero{text-align:center;padding:18px 8px 4px;}
+.hero .logo{font-size:66px;line-height:1;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35));}
+.hero h2{font-size:29px;font-weight:900;letter-spacing:-.02em;margin-top:6px;text-shadow:0 3px 0 rgba(0,0,0,.4);}
+.hero p.tag{font-size:14px;font-weight:700;color:var(--parch-dim);margin-top:8px;line-height:1.45;}
+.daychips{display:flex;justify-content:center;gap:7px;margin-top:14px;flex-wrap:wrap;}
+.daychip{
+  width:46px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--panel-hi);border:2.5px solid #4d3a7a;font-size:18px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3);
+}
+.daychip span{font-size:8.5px;font-weight:800;color:var(--parch-dim);font-family:'Space Grotesk',monospace;}
+.daychip em{font-size:8px;font-style:normal;letter-spacing:-1px;}
+.daychip.locked{filter:grayscale(1) opacity(.4);pointer-events:none;}
+.daychip.done{border-color:var(--gold);}
+
+/* ───── HUD + objectif ───── */
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 14px 0;}
+#hud .pill{font-family:'Space Grotesk',monospace;font-weight:700;font-size:11.5px;background:var(--panel);border:2px solid #4d3a7a;border-radius:999px;padding:3px 10px;color:var(--parch-dim);}
+#goalWrap{flex:1;position:relative;height:19px;background:var(--panel);border:2px solid #4d3a7a;border-radius:999px;overflow:hidden;}
+#goalBar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .4s cubic-bezier(.175,.885,.32,1.275);}
+#goalTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',monospace;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);}
+#goalWrap.hit #goalBar{background:linear-gradient(90deg,var(--emerald-deep),var(--emerald));}
+
+/* ───── bandeau diagnostic ───── */
+#diag{
+  flex:0 0 auto;display:flex;gap:5px;padding:5px 14px 0;min-height:27px;align-items:center;
+  overflow-x:auto;scrollbar-width:none;
+}
+#diag::-webkit-scrollbar{display:none;}
+#diag .dlbl{font-size:8.5px;font-weight:800;color:var(--parch-dim);opacity:.6;letter-spacing:.04em;white-space:nowrap;}
+.dchip{
+  display:flex;align-items:center;gap:3px;background:#3d1e2e;border:2px solid var(--red);
+  border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;white-space:nowrap;flex:0 0 auto;
+  font-family:'Space Grotesk',monospace;color:#ffc9cb;
+}
+.dchip.pop{animation:chipPop .4s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes chipPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ───── clients ───── */
+#customers{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:5px 12px 2px;min-height:116px;}
+.cust{
+  background:var(--panel);border:2.5px solid #4d3a7a;border-radius:16px;padding:6px 5px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:pointer;
+  transition:transform .15s, opacity .3s, border-color .2s;
+}
+.cust.empty{opacity:.25;pointer-events:none;border-style:dashed;}
+.cust .face{font-size:29px;line-height:1;animation:bob 2.6s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cust .order{
+  background:var(--parch);color:var(--ink);border-radius:9px;padding:3px 5px;font-size:10px;font-weight:800;
+  line-height:1.25;text-align:center;min-height:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;
+}
+.cust .order .rec{display:block;font-size:11px;letter-spacing:1px;}
+.cust .hearts{font-size:9.5px;letter-spacing:1px;min-height:12px;}
+.cust.urgent{border-color:var(--red);animation:pulseb .7s infinite;}
+@keyframes pulseb{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 6px rgba(229,72,77,0)}}
+.cust.servable{border-color:var(--gold);}
+.cust .react{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(20,13,38,.9);border-radius:14px;opacity:0;pointer-events:none;transition:opacity .15s;padding:3px;
+}
+.cust .react.show{opacity:1;}
+.cust .react .rem{font-size:32px;line-height:1;}
+.cust .react .rc{font-size:8.5px;font-weight:900;line-height:1.15;text-align:center;color:#ffc9cb;}
+.cust .react.win .rc{color:var(--gold);}
+
+/* ───── étagère ───── */
+#shelfWrap{flex:0 0 auto;padding:5px 12px 0;}
+#shelfHead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--parch-dim);padding:0 3px 4px;}
+#toolRow{display:flex;gap:5px;}
+.tool{
+  display:flex;align-items:center;gap:3px;border-radius:9px;padding:3px 8px;font-size:10px;font-weight:900;
+  border:2px solid #4d3a7a;background:var(--panel);color:var(--parch-dim);cursor:pointer;white-space:nowrap;
+}
+.tool.locked{opacity:.45;}
+.tool.on{border-color:var(--emerald);color:var(--emerald);background:#16382b;}
+#shelf{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
+  background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-radius:16px;padding:8px;
+  border:3px solid #4a2c15;box-shadow:inset 0 4px 8px rgba(0,0,0,.35);align-content:start;
+}
+.ing{
+  background:var(--parch);border-radius:11px;padding:5px 3px 3px;text-align:center;cursor:pointer;position:relative;
+  border:2.5px solid var(--parch-deep);transition:transform .12s;height:77px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.ing.empty{background:#2b2049;border-style:dashed;border-color:#5a4590;cursor:default;justify-content:center;}
+.ing.empty .wait{font-size:10px;font-weight:800;color:var(--parch-dim);opacity:.75;line-height:1.3;}
+.ing.empty .em{opacity:.28;font-size:21px;}
+.ing:active{transform:scale(.93);}
+.ing .em{font-size:25px;line-height:1.15;transition:filter .5s, transform .5s;}
+.ing .tag{
+  font-size:8px;font-weight:800;color:var(--ink);background:#fff;border:1.5px solid var(--parch-deep);
+  border-radius:6px;padding:1px 2px;line-height:1.15;min-height:14px;
+}
+.ing .fbar{height:4px;border-radius:99px;background:#0002;overflow:hidden;margin-top:2px;}
+.ing .fbar i{display:block;height:100%;background:var(--emerald);border-radius:99px;transition:width .4s linear;}
+.ing.wilt .em{filter:grayscale(.65) brightness(.85);transform:rotate(-8deg) scale(.92);}
+.ing.wilt .fbar i{background:var(--orange);}
+.ing.rot .em{filter:sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.6);transform:rotate(-14deg) scale(.85);}
+.ing.rot{background:#cfd8b4;border-color:#8a9455;animation:wig 1.4s ease-in-out infinite;}
+.ing.rot .fbar i{background:#6b7a2c;}
+@keyframes wig{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.ing .flies{position:absolute;top:-4px;right:0;font-size:11px;display:none;animation:bob 1s infinite;}
+.ing.rot .flies{display:block;}
+.ing .warn{position:absolute;top:-5px;left:-4px;font-size:12px;display:none;filter:drop-shadow(0 1px 0 #0006);}
+.ing.mismatch .warn{display:block;}
+.ing.unlabeled .tag{background:#c9c2d6;color:#584d70;border-color:#a79ec2;}
+.ing .x{
+  position:absolute;bottom:-6px;right:-6px;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;
+  font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+.spot{animation:spotP 1.1s infinite;}
+@keyframes spotP{0%,100%{box-shadow:0 0 0 0 rgba(242,180,24,.7)}50%{box-shadow:0 0 0 9px rgba(242,180,24,0)}}
+
+/* ───── chaudron ───── */
+#decor{flex:1;display:flex;align-items:center;justify-content:center;gap:30px;font-size:32px;opacity:.2;pointer-events:none;min-height:0;overflow:hidden;}
+#brewZone{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;gap:6px;
+  margin:4px 12px 0;padding:11px 10px;
+  background:linear-gradient(180deg,var(--panel),#281d4c);border:3px solid #4d3a7a;border-radius:18px;
+  box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.08);
+}
+#cauldronBox{display:flex;flex-direction:column;align-items:center;gap:4px;}
+#slots{display:flex;gap:6px;}
+.cslot{
+  width:52px;height:52px;border-radius:13px;background:var(--bg-deep);border:2.5px dashed #5a4590;
+  display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;
+}
+.cslot.filled{border-style:solid;border-color:var(--gold);background:var(--panel-hi);}
+#cauldronEmoji{font-size:48px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4));}
+#cauldronEmoji.bubble{animation:bub .5s;}
+@keyframes bub{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
+#btnBrew{padding:10px 15px;font-size:13.5px;border-radius:.9rem;}
+#handBox{display:flex;flex-direction:column;align-items:center;gap:5px;}
+#handLbl{font-size:9px;font-weight:800;color:var(--parch-dim);text-transform:uppercase;letter-spacing:.05em;}
+#hand{
+  width:72px;height:82px;border-radius:14px;background:var(--bg-deep);border:2.5px dashed #5a4590;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;cursor:pointer;
+}
+#hand.has{border-style:solid;box-shadow:0 0 14px 2px var(--pglow,transparent);}
+#hand .pot{font-size:29px;line-height:1;}
+#hand .pn{font-size:8px;text-align:center;line-height:1.15;padding:0 2px;}
+#btnTrashHand{font-size:10px;padding:5px 9px;border-radius:.7rem;display:none;}
+#hint{
+  flex:0 0 auto;text-align:center;font-size:11.5px;font-weight:800;color:var(--gold);padding:3px 10px 7px;min-height:24px;
+}
+
+/* ───── écrans courts : on comprime sans jamais rogner la zone de jeu ───── */
+@media (max-height:760px){
+  #decor{display:none;}
+  #customers{min-height:104px;padding-top:3px;}
+  .cust .face{font-size:25px;}
+  #shelf{min-height:148px;gap:6px;padding:7px;}
+  .ing{height:68px;}
+  .ing .em{font-size:22px;}
+  .cslot{width:46px;height:46px;font-size:23px;}
+  #cauldronEmoji{font-size:38px;}
+  #hand{width:64px;height:72px;}
+  #hand .pot{font-size:25px;}
+  #brewZone{padding:8px;margin-top:3px;}
+  #btnBrew{padding:8px 13px;font-size:12.5px;}
+  #hint{min-height:18px;padding:2px 10px 5px;font-size:10.5px;}
+  #diag{min-height:24px;}
+}
+@media (max-height:640px){
+  #customers{min-height:94px;}
+  #shelf{min-height:132px;}
+  .ing{height:60px;}
+  .ing .tag{font-size:7.5px;min-height:12px;}
+  header{padding:6px 12px;}
+  header .avatar{width:32px;height:32px;font-size:18px;}
+  .screen{top:54px;}
+}
+
+/* ───── fx ───── */
+#stagefx{position:absolute;inset:0;pointer-events:none;z-index:45;}
+.floaty{
+  position:absolute;font-weight:900;font-size:15px;font-family:'Space Grotesk',monospace;
+  animation:rise 1.1s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.6);z-index:46;white-space:nowrap;
+}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-56px);opacity:0}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:44;transition:opacity .1s;}
+.shake{animation:shakeS .45s;}
+@keyframes shakeS{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+#boom{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font-size:88px;z-index:47;pointer-events:none;}
+#boom.go{animation:boomA .6s;}
+@keyframes boomA{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}60%{transform:translate(-50%,-50%) scale(1.4)}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+#toast{
+  position:absolute;left:50%;top:33%;transform:translate(-50%,-50%) scale(.7);opacity:0;
+  background:#120c26;color:#fff;padding:11px 17px;border-radius:1.1rem;border:2.5px solid var(--purple);
+  font-weight:900;font-size:13.5px;text-align:center;max-width:86%;z-index:50;pointer-events:none;
+  transition:all .22s cubic-bezier(.175,.885,.32,1.275);line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.5);
+}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#toast.good{border-color:var(--emerald);} #toast.bad{border-color:var(--red);}
+
+/* ───── modales ───── */
+.modal{position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(15,10,32,.62);}
+.modal.open{display:flex;}
+.sheet{
+  width:100%;max-height:90%;background:var(--parch);color:var(--ink);border-radius:1.6rem 1.6rem 0 0;
+  border-top:5px solid var(--gold);padding:15px 16px 22px;overflow-y:auto;
+  animation:slideUp .28s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes slideUp{from{transform:translateY(60%)}to{transform:translateY(0)}}
+.sheet h3{font-size:18px;font-weight:900;color:var(--purple-deep);margin-bottom:3px;}
+.sheet p.sub{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:10px;line-height:1.4;}
+
+.insrow{display:flex;align-items:center;gap:9px;background:#fff;border:2.5px solid var(--parch-deep);border-radius:13px;padding:8px 10px;margin-top:8px;}
+.insrow .em{font-size:29px;position:relative;}
+.insrow .em .fl{position:absolute;top:-6px;right:-8px;font-size:12px;}
+.insrow .nm{flex:1;}
+.insrow .nm b{font-size:13px;display:block;}
+.insrow .nm span{font-size:10.5px;color:var(--ink-soft);font-weight:700;}
+.insrow .tg{display:flex;gap:6px;}
+.insbtn{width:41px;height:41px;border-radius:12px;border:none;font-size:18px;cursor:pointer;font-weight:900;background:#e8e2f2;color:#8a80a5;box-shadow:0 3px 0 #b9aed2;transition:transform .1s;}
+.insbtn:active{transform:translateY(2px);}
+.insrow.acc{border-color:var(--emerald);background:#eafbf1;}
+.insrow.acc .insbtn.ok{background:var(--emerald);color:#fff;box-shadow:0 3px 0 var(--emerald-deep);}
+.insrow.ref{border-color:var(--red);background:#fdeceb;opacity:.85;}
+.insrow.ref .insbtn.no{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-deep);}
+.insrow.ref .em{filter:grayscale(1);}
+
+.tbox{background:#fff6da;border:3px dashed var(--gold-deep);border-radius:14px;padding:11px 13px;font-size:13px;font-weight:800;line-height:1.4;color:#6b4a00;}
+#ticketRoles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px;}
+.rolecard{background:#fff;border:3px solid var(--parch-deep);border-radius:13px;padding:10px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .1s;}
+.rolecard:active{transform:translateY(3px);}
+.rolecard .ric{font-size:25px;}
+.rolecard b{font-size:11.5px;display:block;margin-top:2px;line-height:1.15;}
+.rolecard span{font-size:9.5px;color:var(--ink-soft);font-weight:700;line-height:1.25;display:block;margin-top:2px;}
+.rolecard.wrong{border-color:var(--red);background:#fdeceb;animation:shakeS .4s;}
+#ticketFb{margin-top:9px;font-size:12px;font-weight:800;min-height:16px;color:var(--red-deep);line-height:1.35;}
+
+.recrow{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--parch-deep);border-radius:13px;padding:9px 12px;margin-top:8px;}
+.recrow .pi{font-size:25px;}
+.recrow b{font-size:13px;display:block;}
+.recrow .formula{margin-left:auto;font-size:18px;letter-spacing:2px;}
+
+/* ───── fin de journée ───── */
+.starline{text-align:center;font-size:38px;letter-spacing:5px;margin-top:4px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));}
+.starline i{font-style:normal;display:inline-block;animation:starPop .4s backwards cubic-bezier(.175,.885,.32,1.275);}
+@keyframes starPop{0%{transform:scale(0) rotate(-90deg)}100%{transform:scale(1) rotate(0)}}
+.goalline{text-align:center;font-family:'Space Grotesk',monospace;font-weight:700;font-size:14px;color:var(--parch-dim);margin-top:2px;}
+.scores{display:flex;gap:8px;margin-top:11px;}
+.sc{flex:1;background:var(--parch);color:var(--ink);border-radius:14px;padding:9px 4px;text-align:center;border:3px solid var(--parch-deep);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+.sc .n{font-family:'Space Grotesk',monospace;font-size:22px;font-weight:700;}
+.sc .l{font-size:9.5px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;}
+.sc.g .n{color:var(--emerald-deep);} .sc.b .n{color:var(--red);} .sc.o .n{color:var(--gold-deep);}
+
+.sect{margin-top:16px;}
+.sect h4{
+  font-size:11px;font-weight:900;letter-spacing:.09em;color:var(--parch-dim);text-transform:uppercase;
+  text-align:center;margin-bottom:8px;
+}
+.lchart{background:var(--panel);border:2.5px solid #4d3a7a;border-radius:16px;padding:11px 12px;}
+.lrow{margin-top:9px;}
+.lrow:first-child{margin-top:0;}
+.lrow .lh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;}
+.lrow .lh .lc{margin-left:auto;font-family:'Space Grotesk',monospace;font-weight:700;color:var(--red);}
+.lbar{height:9px;border-radius:99px;background:#0004;overflow:hidden;margin-top:4px;}
+.lbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-deep),var(--red));width:0;transition:width .7s cubic-bezier(.175,.885,.32,1.275);}
+.lrow .lw{font-size:10.5px;font-weight:700;color:var(--parch-dim);opacity:.85;margin-top:3px;line-height:1.35;}
+.verdict{
+  margin-top:11px;background:#3d1e2e;border:2.5px solid var(--red);border-radius:14px;padding:11px 13px;
+  font-size:13.5px;font-weight:800;line-height:1.4;text-align:center;
+}
+.verdict.win{background:#16382b;border-color:var(--emerald);}
+.cmp{background:var(--panel);border:2.5px solid var(--gold);border-radius:16px;padding:12px;}
+.cmprow{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.cmprow:first-of-type{margin-top:0;}
+.cmprow .cl{font-size:10.5px;font-weight:800;width:74px;line-height:1.2;flex:0 0 auto;color:var(--parch-dim);}
+.cmprow .cb{flex:1;height:20px;background:#0004;border-radius:99px;overflow:hidden;}
+.cmprow .cb i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.175,.885,.32,1.275);background:linear-gradient(90deg,#6b3040,var(--red));}
+.cmprow.after .cb i{background:linear-gradient(90deg,var(--emerald-deep),var(--emerald));}
+.cmprow .cv{font-family:'Space Grotesk',monospace;font-weight:700;font-size:13px;width:36px;text-align:right;flex:0 0 auto;}
+.lessonline{
+  margin-top:12px;background:var(--panel);border:2.5px solid var(--purple);border-radius:14px;padding:11px 13px;
+  font-size:14px;font-weight:800;text-align:center;line-height:1.4;
+}
+.shopcard{
+  margin-top:10px;background:var(--parch);color:var(--ink);border-radius:1.3rem;padding:13px;border:3px solid var(--gold);
+  box-shadow:0 6px 0 rgba(0,0,0,.3);display:flex;gap:11px;align-items:center;
+}
+.shopcard .si{font-size:40px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2));}
+.shopcard b{font-size:14.5px;display:block;}
+.shopcard p{font-size:11.5px;font-weight:700;color:var(--ink-soft);line-height:1.35;margin-top:2px;}
+.shopcard .saves{
+  margin-top:5px;background:#16382b;color:#7ff0b0;border-radius:8px;padding:3px 8px;display:inline-block;
+  font-size:11px;font-weight:900;font-family:'Space Grotesk',monospace;
+}
+
+/* ───── golem ───── */
+#golemStage{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 16px;gap:8px;overflow:hidden;}
+#golemTitle{font-size:14.5px;font-weight:900;text-align:center;min-height:40px;line-height:1.35;padding:0 6px;}
+#golemBody{font-size:74px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4));transition:filter .6s, transform .3s;}
+#golemBody.sick{filter:sepia(1) hue-rotate(60deg) saturate(3) brightness(.7) drop-shadow(0 6px 0 rgba(0,0,0,.4));animation:wig 1s infinite;}
+#golemShelf{display:flex;gap:6px;min-height:58px;}
+#golemShelf .gi{width:46px;height:54px;border-radius:10px;background:var(--parch);border:2.5px solid var(--parch-deep);display:flex;align-items:center;justify-content:center;font-size:23px;position:relative;}
+#golemShelf .gi.dirty{background:#cfd8b4;border-color:#8a9455;}
+#golemShelf .gi.dirty::after{content:"🪰";position:absolute;top:-7px;right:-5px;font-size:11px;}
+#golemShelf .gi.clean{border-color:var(--emerald);box-shadow:0 0 8px rgba(47,191,113,.5);}
+#golemOut{display:flex;gap:7px;min-height:42px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.gpot{width:35px;height:41px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--panel);border:2.5px solid #5a4590;animation:popIn .3s;}
+.gpot.bad{border-color:var(--red);background:#3d1e2e;}
+.gpot.good{border-color:var(--emerald);background:#16382b;}
+@keyframes popIn{from{transform:scale(.3)}to{transform:scale(1)}}
+#satWrap{width:88%;height:15px;background:var(--panel);border-radius:99px;border:2px solid #4d3a7a;overflow:hidden;}
+#satBar{height:100%;width:50%;border-radius:99px;background:var(--emerald);transition:width .5s, background .5s;}
+#golemStamp{font-size:19px;font-weight:900;text-align:center;line-height:1.3;padding:10px 14px;border-radius:14px;margin-top:2px;transform:scale(0);transition:transform .3s cubic-bezier(.175,.885,.32,1.275);}
+#golemStamp.show{transform:scale(1) rotate(-2deg);}
+#golemStamp.bad{background:var(--red);box-shadow:0 5px 0 var(--red-deep);}
+#golemStamp.good{background:var(--emerald);box-shadow:0 5px 0 var(--emerald-deep);}
+#golemCta{width:88%;}
+
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+.pillar{background:var(--parch);color:var(--ink);border-radius:14px;padding:11px 9px;text-align:center;border:3px solid var(--parch-deep);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+.pillar .pi{font-size:27px;}
+.pillar b{font-size:11.5px;display:block;margin-top:3px;}
+.pillar span{font-size:10px;color:var(--ink-soft);font-weight:700;line-height:1.3;display:block;margin-top:2px;}
+.shitin{margin-top:13px;text-align:center;background:#120c26;border:3px solid var(--red);border-radius:16px;padding:14px;}
+.shitin .l1{font-size:21px;font-weight:900;}
+.shitin .l2{font-size:12.5px;font-weight:800;color:var(--parch-dim);margin-top:5px;line-height:1.4;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetto{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards;z-index:80;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="phone">
+  <header>
+    <div class="brand">
+      <div class="avatar">🧙‍♀️</div>
+      <h1>Potion Panic<small>l'échoppe de l'alchimiste · un jeu data-gouvernance</small></h1>
+    </div>
+    <div class="chips">
+      <div class="chip day" id="chipDay">🏠</div>
+      <div class="chip gold">🪙 <span id="gold">0</span></div>
+    </div>
+  </header>
+
+  <!-- ═════ ACCUEIL ═════ -->
+  <section class="screen active" id="s-home">
+    <div class="scroll">
+      <div class="hero">
+        <div class="logo">⚗️</div>
+        <h2>Potion Panic</h2>
+        <p class="tag">Vous héritez d'une échoppe de potions.<br/>Les aventuriers affluent… vos ingrédients sont un désastre.<br/><b style="color:var(--gold)">6 journées pour bâtir un commerce légendaire.</b></p>
+      </div>
+      <div class="daychips" id="dayChips"></div>
+      <button class="btn big gold" style="margin-top:16px" onclick="G.startNext()">▶︎ &nbsp;OUVRIR L'ÉCHOPPE</button>
+      <div class="card" style="margin-top:14px">
+        <h3>Comment jouer</h3>
+        <p>1️⃣ Touchez <b>2 ingrédients</b> · 2️⃣ <b>PRÉPARER</b> · 3️⃣ touchez le <b>client</b>.<br/>
+        <span style="font-size:12.5px;color:var(--ink-soft)">Chaque journée a un <b>objectif en 🪙</b>. Quand une potion échoue, le jeu vous dit <b>pourquoi</b> — regardez le bandeau rouge en haut.</span></p>
+      </div>
+      <p style="text-align:center;margin-top:12px;font-size:10.5px;color:var(--parch-dim);font-weight:700;opacity:.8">
+        Sensibilisation à la gouvernance des données · définitions · qualité · rôles · IA
+      </p>
+    </div>
+  </section>
+
+  <!-- ═════ INTRO JOURNÉE ═════ -->
+  <section class="screen" id="s-intro"><div class="scroll" id="introBox"></div></section>
+
+  <!-- ═════ JEU ═════ -->
+  <section class="screen" id="s-game">
+    <div id="hud">
+      <div class="pill" id="hudDay">Jour 1</div>
+      <div id="goalWrap"><div id="goalBar"></div><div id="goalTxt">0 / 30 🪙</div></div>
+      <div class="pill" id="hudLeft">👥 6</div>
+    </div>
+    <div id="diag"></div>
+    <div id="customers"></div>
+    <div id="shelfWrap">
+      <div id="shelfHead">
+        <span>🧺 GARDE-MANGER</span>
+        <div id="toolRow"></div>
+      </div>
+      <div id="shelf"></div>
+    </div>
+    <div id="decor">🕯️ 🔮 📜</div>
+    <div id="brewZone">
+      <div id="cauldronBox">
+        <div id="slots"><div class="cslot" data-s="0"></div><div class="cslot" data-s="1"></div></div>
+        <div id="cauldronEmoji">🫕</div>
+        <button class="btn green" id="btnBrew" onclick="G.brew()">🥄 PRÉPARER</button>
+      </div>
+      <div id="handBox">
+        <div id="handLbl">EN MAIN</div>
+        <div id="hand" onclick="G.trashHand()"></div>
+        <button class="btn red" id="btnTrashHand" onclick="G.trashHand()">🗑️ jeter</button>
+      </div>
+    </div>
+    <div id="hint"></div>
+    <div id="stagefx"></div>
+    <div id="flash"></div>
+    <div id="boom">💥</div>
+    <div id="toast"></div>
+  </section>
+
+  <!-- ═════ FIN DE JOURNÉE ═════ -->
+  <section class="screen" id="s-end"><div class="scroll" id="endBox"></div></section>
+
+  <!-- ═════ GOLEM ═════ -->
+  <section class="screen" id="s-golem">
+    <div id="golemStage">
+      <div id="golemTitle"></div>
+      <div id="golemBody">🤖</div>
+      <div id="satWrap"><div id="satBar"></div></div>
+      <div id="golemShelf"></div>
+      <div id="golemOut"></div>
+      <div id="golemStamp"></div>
+      <button class="btn big" id="golemCta" style="display:none"></button>
+    </div>
+  </section>
+
+  <!-- ═════ FINAL ═════ -->
+  <section class="screen" id="s-final"><div class="scroll" id="finalBox"></div></section>
+
+  <!-- ═════ MODALES ═════ -->
+  <div class="modal" id="m-inspect">
+    <div class="sheet">
+      <h3>🔍 Livraison à inspecter</h3>
+      <p class="sub">Acceptez ✓ ou refusez ✗ chaque caisse. Ce que vous acceptez finit sur vos étagères — <b>et dans vos potions</b>.</p>
+      <div id="insList"></div>
+      <button class="btn big gold" style="margin-top:12px" onclick="G.closeInspection()">VALIDER LA LIVRAISON</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-ticket">
+    <div class="sheet">
+      <h3>📜 Incident récurrent !</h3>
+      <p class="sub">Vous <b>consommez</b> ces ingrédients — c'est donc vous qui signalez. Qui doit régler ça <b>à la source</b> ?</p>
+      <div class="tbox" id="ticketDesc"></div>
+      <div id="ticketRoles"></div>
+      <p id="ticketFb"></p>
+    </div>
+  </div>
+
+  <div class="modal" id="m-codex" onclick="if(event.target===this)G.closeCodex()">
+    <div class="sheet">
+      <h3>📖 Le Codex des Recettes</h3>
+      <p class="sub">La définition officielle de chaque potion. <b>Une potion = SA recette, pas d'interprétation.</b></p>
+      <div id="codexList"></div>
+      <button class="btn big ghost" style="margin-top:12px" onclick="G.closeCodex()">FERMER</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ═══════════════ CONTENU ═══════════════ */
+const ING = {
+  fleurlune:{n:"Fleur de lune", e:"🌸"},
+  larme:    {n:"Larme de fée",  e:"💧"},
+  ecaille:  {n:"Écaille de dragon", e:"🐉"},
+  champi:   {n:"Champignon de feu", e:"🍄"},
+  etoile:   {n:"Poussière d'étoile", e:"⭐"},
+  ombre:    {n:"Herbe d'ombre", e:"🌿"},
+};
+const KINDS = Object.keys(ING);
+const POTIONS = {
+  soin: {n:"Potion de Soin", short:"Soin", e:"❤️", glow:"#e5484d", recipe:["fleurlune","larme"]},
+  force:{n:"Élixir de Force", short:"Force", e:"💪", glow:"#f28b18", recipe:["champi","ecaille"]},
+  invis:{n:"Philtre d'Invisibilité", short:"Invisibilité", e:"👻", glow:"#5b8bf7", recipe:["etoile","ombre"]},
+};
+const PKEYS = Object.keys(POTIONS);
+const FACES = [["🧙‍♂️"],["🧝‍♀️"],["🥷"],["🧚"],["🧌"],["🧛"],["🦸‍♀️"],["🧑‍🌾"]];
+
+/* commandes floues du jour 1 : certaines devinables, d'autres impossibles */
+const VAGUE = [
+  {t:"Un élixir,<br/>vite !",      pool:PKEYS},
+  {t:"Comme<br/>d'habitude !",     pool:PKEYS},
+  {t:"Un remontant,<br/>là.",      pool:PKEYS},
+  {t:"Le truc<br/>ROUGE !",        pool:["soin"]},
+  {t:"Le truc<br/>BLEU !",         pool:["invis"]},
+  {t:"Un truc<br/>pour cogner !",  pool:["force"]},
+];
+
+/* ── causes de perte : le cœur pédagogique ── */
+const LOSS = {
+  vague:    {ic:"❓", s:"Floue",     n:"Commande floue",       fix:"codex",   why:"« Un élixir » peut désigner 3 potions : vous avez deviné."},
+  wrong:    {ic:"🎲", s:"Recette",   n:"Recette improvisée",   fix:"codex",   why:"Aucune recette écrite : chacun mélange à sa façon."},
+  rot:      {ic:"🪰", s:"Pourri",    n:"Ingrédient pourri",    fix:"inspect", why:"Personne ne vérifie la fraîcheur à la livraison."},
+  mismatch: {ic:"⚠️", s:"Étiquette", n:"Étiquette mensongère", fix:"inspect", why:"L'étiquette ne dit pas ce qu'il y a dans le bocal."},
+  unlabeled:{ic:"🎒", s:"Sans étiq.",n:"Sac sans étiquette",   fix:"inspect", why:"Contenu inconnu : impossible de doser juste."},
+  timeout:  {ic:"⏰", s:"Parti",     n:"Client parti",          fix:null,      why:"Tout le temps passé à trier le bon du pourri."},
+};
+
+const ROLES = [
+  {id:"scribe", ic:"📐", name:"Scribe des Recettes", desc:"définit et écrit les règles"},
+  {id:"artif",  ic:"🔧", name:"Artificier", desc:"répare flux et machines"},
+  {id:"maitre", ic:"👑", name:"Maître de Guilde", desc:"décide pour SA réserve : règles et accès"},
+  {id:"conseil",ic:"🏛️", name:"Conseil des Archimages", desc:"arbitre ENTRE guildes"},
+];
+const TICKETS = [
+  {id:"T1", answer:"scribe", effect:"unlabeled",
+   desc:"Des sacs <b>sans étiquette</b> arrivent chaque jour : aucune règle d'étiquetage n'a jamais été écrite.",
+   ok:"📐 Le Scribe publie LA règle d'étiquetage. Plus aucun sac « ??? » — et vos sacs actuels sont ré-étiquetés !",
+   wrong:{artif:"🔧 « Je répare des machines, je n'écris pas les règles. »", maitre:"👑 « Je validerai la règle… quand quelqu'un l'aura écrite. »", conseil:"🏛️ « Une règle interne à votre échoppe ? Pas un sujet inter-guildes. »"}},
+  {id:"T2", answer:"artif", effect:"rot",
+   desc:"Tout pourrit à vitesse anormale : le <b>chariot réfrigéré</b> du fournisseur est en panne depuis des lunes.",
+   ok:"🔧 L'Artificier répare le chariot ! Les livraisons arrivent fraîches et tiennent 4× plus longtemps.",
+   wrong:{scribe:"📐 « La règle de fraîcheur existe déjà. C'est le chariot qui est cassé ! »", maitre:"👑 « Je suis responsable de la réserve, pas mécanicien. »", conseil:"🏛️ « Un chariot en panne ? Ce n'est pas un arbitrage entre guildes. »"}},
+  {id:"T3", answer:"conseil", effect:"mismatch",
+   desc:"Herboristes et Chasseurs n'utilisent <b>pas les mêmes noms</b> : leurs étiquettes se contredisent sur vos bocaux.",
+   ok:"🏛️ Le Conseil impose une nomenclature unique aux deux guildes. Fini les étiquettes mensongères — corrigé à la source !",
+   wrong:{scribe:"📐 « J'ai documenté les deux nomenclatures… mais trancher entre deux guildes me dépasse. »", artif:"🔧 « Rien à réparer : chacun étiquette “correctement”… dans SA langue. »", maitre:"👑 « Mon autorité s'arrête à ma réserve. Deux guildes, ça se tranche au-dessus. »"}},
+  {id:"T4", answer:"maitre", effect:null, bonus:25,
+   desc:"Votre apprenti veut <b>piocher librement</b> dans la réserve d'ingrédients rares pour ses expériences.",
+   ok:"👑 Le Maître accorde un accès encadré : 2 ingrédients par lune, sous inventaire. La donnée circule, sous contrôle.",
+   wrong:{scribe:"📐 « Je documente qui a accès… je ne le décide pas. »", artif:"🔧 « Je peux forger une clé — dès que le Maître aura dit oui ! »", conseil:"🏛️ « L'accès à UNE réserve ? C'est la décision de SON maître. »"}},
+];
+
+const TOOLS = {
+  codex:  {ic:"📖", n:"Codex",      tip:"📖 Le Codex donnerait la recette exacte de chaque potion. Verrouillé — à acheter ce soir."},
+  inspect:{ic:"🔍", n:"Inspection", tip:"🔍 L'Inspection permettrait de refuser les caisses pourries AVANT qu'elles touchent l'étagère. Verrouillé."},
+  guild:  {ic:"🏰", n:"Guilde",     tip:"🏰 La Guilde permettrait de faire corriger les problèmes À LA SOURCE. Verrouillé."},
+};
+
+const DAYS = [
+  {id:1, icon:"🌪️", name:"Le Chaos", goal:45,
+   sub:"Servez les aventuriers. Débrouillez-vous.",
+   customers:6, vague:true, patience:44, spawnGap:8, decay:1.7,
+   pollution:{rot:.22, mismatch:.12, unlabeled:.14},
+   lesson:"📖 Sans définition écrite, servir devient un jeu de hasard.",
+   shop:{key:"codex", ic:"📖", name:"Le Codex des Recettes", price:40,
+     desc:"La définition officielle de chaque potion : les commandes deviennent claires, les recettes aussi."},
+   replay:true},
+  {id:2, icon:"📖", name:"Le Codex", goal:55,
+   sub:"Les commandes sont claires. Les livraisons… toujours pas.",
+   customers:7, vague:false, patience:38, spawnGap:8, decay:1.7,
+   pollution:{rot:.24, mismatch:.12, unlabeled:.14},
+   lesson:"🔍 Définir ne suffit pas : la mauvaise qualité entre encore par la porte des livraisons.",
+   shop:{key:"inspect", ic:"🔍", name:"Le Poste d'Inspection", price:60,
+     desc:"Contrôlez chaque livraison AVANT qu'elle touche vos étagères : pourri, sans étiquette, incohérent → refusé."}},
+  {id:3, icon:"🔍", name:"L'Inspection", goal:80,
+   sub:"Inspectez les caisses AVANT de les accepter.",
+   customers:8, vague:false, patience:36, spawnGap:7.5, decay:1.7,
+   pollution:{rot:.30, mismatch:.20, unlabeled:.18},
+   lesson:"🧑‍🤝‍🧑 Vous filtrez sans fin… le fournisseur, lui, continue. Il faut corriger À LA SOURCE.",
+   shop:{key:"guild", ic:"🏰", name:"La Charte de la Guilde", price:80,
+     desc:"Recrutez les rôles de la gouvernance : chaque problème récurrent sera réglé une fois pour toutes."}},
+  {id:4, icon:"🏰", name:"La Guilde", goal:105,
+   sub:"Les problèmes reviennent ? Confiez-les au bon rôle.",
+   customers:8, vague:false, patience:36, spawnGap:8, decay:1.7,
+   pollution:{rot:.30, mismatch:.22, unlabeled:.20}, tickets:true,
+   lesson:"⚙️ Un problème bien routé disparaît pour toujours. Moins de pompiers, plus de plombiers.",
+   shop:null},
+  {id:5, icon:"⚡", name:"Le Grand Rush", goal:120,
+   sub:"Tout est en place. Prouvez-le : grosse affluence !",
+   customers:10, vague:false, patience:30, spawnGap:5.5, decay:.45,
+   pollution:{rot:0, mismatch:0, unlabeled:0}, certified:true,
+   lesson:"🤖 Étagères saines, échoppe qui tourne. Et si une IA s'en occupait ?",
+   shop:{key:"golem", ic:"🤖", name:"Le Golem Alchimiste", price:150,
+     desc:"Il apprend de VOS étagères et brasse tout seul, sans fatigue, sans jugement… sans discernement."}},
+  {id:6, icon:"🤖", name:"Le Golem", sub:"Il ne jugera pas vos ingrédients. Il les reproduira.", golem:true},
+];
+
+/* ═══════════════ AUDIO ═══════════════ */
+let AC=null;
+function beep(f,d,t="sine",v=.14){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d);
+}catch(e){}}
+const sfx={
+  pick(){beep(700,.06,"triangle",.1);},
+  good(){beep(660,.1);setTimeout(()=>beep(880,.16),80);},
+  coin(){beep(1200,.07,"triangle");setTimeout(()=>beep(1500,.1,"triangle"),60);},
+  bad(){beep(200,.28,"square",.11);},
+  boom(){beep(90,.4,"sawtooth",.2);beep(60,.5,"square",.15);},
+  brew(){beep(300,.12,"triangle");setTimeout(()=>beep(420,.12,"triangle"),100);},
+  star(){beep(880,.12,"triangle");setTimeout(()=>beep(1320,.2,"triangle"),110);},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.13),i*130));},
+};
+
+/* ═══════════════ HELPERS ═══════════════ */
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+function toast(msg,cls,dur){const t=$("toast");t.innerHTML=msg;t.className="show "+(cls||"");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),dur||1400);}
+function floaty(txt,color,x,y){
+  const f=document.createElement("div");f.className="floaty";f.innerHTML=txt;f.style.color=color||"#fff";
+  f.style.left=(x??40)+"%";f.style.top=(y??44)+"%";
+  $("stagefx").appendChild(f);setTimeout(()=>f.remove(),1150);
+}
+function boomFx(){
+  const b=$("boom");b.classList.remove("go");void b.offsetWidth;b.classList.add("go");
+  $("s-game").classList.add("shake");setTimeout(()=>$("s-game").classList.remove("shake"),500);
+  const fl=$("flash");fl.style.opacity=".7";setTimeout(()=>fl.style.opacity="0",120);sfx.boom();
+}
+function confetti(){
+  const colors=["#f2b418","#8b5cf6","#2fbf71","#e5484d","#5b8bf7"];
+  for(let i=0;i<46;i++){const c=document.createElement("div");c.className="confetto";
+    c.style.left=Math.random()*100+"%";c.style.background=rnd(colors);
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=(Math.random()*1)+"s";
+    $("phone").appendChild(c);setTimeout(()=>c.remove(),5000);}
+}
+const STAR2=1.15, STAR3=1.6;
+function starsFor(g,goal){return g>=goal*STAR3?3:g>=goal*STAR2?2:g>=goal?1:0;}
+function starStr(n){return "⭐".repeat(n)+"·".repeat(3-n);}
+
+let IID=0;
+/* Le bocal porte l'étiquette `slotKind`. Son CONTENU (kind) peut différer : c'est l'incohérence. */
+function makeIngredient(slotKind,pollution,decay){
+  const ing={id:++IID, kind:slotKind, tagKind:slotKind, labeled:true, fresh:100, decay};
+  const r=Math.random();
+  if(r<pollution.mismatch){ let o; do{o=rnd(KINDS);}while(o===slotKind); ing.kind=o; }
+  else if(r<pollution.mismatch+pollution.unlabeled){ ing.labeled=false; }
+  else if(r<pollution.mismatch+pollution.unlabeled+pollution.rot){ ing.fresh=18+Math.random()*32; }
+  return ing;
+}
+const freshState=f=> f>60?"fresh":(f>25?"wilt":"rot");
+
+/* ═══════════════ MOTEUR ═══════════════ */
+const G={
+  state:null, maxDay:1, results:{}, runs:{},
+  gold:0, upgrades:{codex:false,inspect:false,guild:false,golem:false},
+
+  addGold(n,silent){this.gold=Math.max(0,this.gold+n);$("gold").textContent=this.gold;if(!silent&&n>0)sfx.coin();},
+
+  /* ─── accueil ─── */
+  home(){
+    $("chipDay").textContent="🏠";
+    const box=$("dayChips");box.innerHTML="";
+    DAYS.forEach((d,i)=>{
+      const locked=d.id>this.maxDay, r=this.results[d.id];
+      box.insertAdjacentHTML("beforeend",
+        `<div class="daychip ${locked?"locked":""} ${r?"done":""}" onclick="G.startDay(${i})">${locked?"🔒":d.icon}<span>J${d.id}</span>${r&&r.stars!==undefined?`<em>${starStr(r.stars)}</em>`:""}</div>`);
+    });
+    show("s-home");
+  },
+  startNext(){ this.startDay(Math.min(this.maxDay,DAYS.length)-1); },
+
+  /* ─── intro ─── */
+  startDay(i,replay){
+    const d=DAYS[i];
+    this.upgrades.codex   = this.upgrades.codex   || d.id>=2;
+    this.upgrades.inspect = this.upgrades.inspect || d.id>=3;
+    this.upgrades.guild   = this.upgrades.guild   || d.id>=4;
+    $("chipDay").textContent="J"+d.id;
+    const prev=replay?this.runs[d.id]:null;
+    $("introBox").innerHTML=`
+      <div class="hero" style="padding-top:22px">
+        <div class="logo">${d.icon}</div>
+        <h2 style="font-size:26px">${replay?"Jour "+d.id+" — la revanche":"Jour "+d.id+" — "+d.name}</h2>
+        <p class="tag" style="font-size:15px;margin-top:10px">${replay?"<b>La même journée. Les mêmes clients. Une seule différence : vous avez le Codex.</b>":d.sub}</p>
+      </div>
+      ${d.goal?`<div class="card" style="text-align:center"><h3>🎯 Objectif du jour</h3>
+        <p style="font-size:22px;font-family:'Space Grotesk',monospace;font-weight:700;color:var(--gold-deep)">${d.goal} 🪙</p>
+        <p style="font-size:11.5px;color:var(--ink-soft);margin-top:3px">⭐ ${d.goal} · ⭐⭐ ${Math.round(d.goal*STAR2)} · ⭐⭐⭐ ${Math.round(d.goal*STAR3)}</p></div>`:""}
+      ${prev?`<div class="card" style="border-color:var(--red)"><p style="text-align:center;font-size:13px">Votre premier essai : <b style="color:var(--red)">${prev.served} servis, ${prev.lost} perdus, ${prev.gold} 🪙</b></p></div>`:""}
+      ${d.id===1&&!replay?`<div class="card"><p style="text-align:center">🧺 2 ingrédients → 🫕 PRÉPARER → 🙋 servir<br/><span style="font-size:12px;color:var(--ink-soft)">Surveillez la fraîcheur… tout finit par pourrir 🪰</span></p></div>`:""}
+      ${d.id===3?`<div class="card"><p style="text-align:center">🔍 À chaque livraison : <b>✓ accepter</b> ou <b>✗ refuser</b> chaque caisse.</p></div>`:""}
+      ${d.id===4?`<div class="card"><p style="text-align:center">📜 Des incidents apparaîtront : <b>routez-les vers le bon rôle</b>.</p></div>`:""}
+      <button class="btn big gold" style="margin-top:16px" onclick="G.play(${i},${!!replay})">GO !</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">← Menu</button>`;
+    show("s-intro");
+  },
+
+  /* ─── partie ─── */
+  play(i,replay){
+    const d=DAYS[i];
+    if(d.golem){ this.golemShow(); return; }
+    const self=this;
+    this.state={
+      di:i, day:d, replay:!!replay, paused:false,
+      customers:[null,null,null], pantry:[], cauldron:[], hand:null,
+      spawned:0, resolved:0, served:0, lost:0, wasted:0, vagueCount:0,
+      goldStart:this.gold, earned:0,
+      losses:{}, spawnT:1.0, cartT:0,
+      ticketQueue:d.tickets?TICKETS.slice():[], ticketT:d.tickets?11:1e9,
+      effects:new Set(), tut:(d.id===1&&!replay)?0:-1,
+      pollutionNow(){
+        if(this.day.certified) return {rot:0,mismatch:0,unlabeled:0};
+        const p={...this.day.pollution};
+        if(this.effects.has("unlabeled"))p.unlabeled=0;
+        if(this.effects.has("mismatch"))p.mismatch=0;
+        if(this.effects.has("rot"))p.rot=0;
+        return p;
+      },
+    };
+    if(d.certified) this.state.effects=new Set(["unlabeled","rot","mismatch"]);
+    $("hudDay").textContent=`Jour ${d.id}`;
+    $("hudLeft").textContent=`👥 ${d.customers}`;
+    $("customers").innerHTML='<div class="cust empty"></div><div class="cust empty"></div><div class="cust empty"></div>';
+    $("stagefx").innerHTML="";$("diag").innerHTML="";
+    this.renderGoal();this.renderTools();this.renderCauldron();this.renderHand();
+    this.buildPantry();this.renderHint();
+    show("s-game");
+    clearInterval(this._tick);
+    this._tick=setInterval(()=>this.tick(),100);
+  },
+
+  renderGoal(){
+    const s=this.state,g=s.day.goal||1;
+    const pct=Math.min(100,s.earned/g*100);
+    $("goalBar").style.width=pct+"%";
+    $("goalTxt").textContent=`${s.earned} / ${g} 🪙`;
+    $("goalWrap").classList.toggle("hit",s.earned>=g);
+  },
+  renderTools(){
+    const row=$("toolRow");row.innerHTML="";
+    ["codex","inspect","guild"].forEach(k=>{
+      const on=this.upgrades[k],T=TOOLS[k];
+      const el=document.createElement("div");
+      el.className="tool "+(on?"on":"locked");
+      el.innerHTML=`${T.ic}<span>${on?T.n:"🔒"}</span>`;
+      el.onclick=()=>{
+        if(k==="codex"&&on){this.openCodex();return;}
+        if(on)toast(k==="inspect"?"🔍 Inspection active : vous contrôlez chaque livraison.":"🏰 Guilde active : les incidents se règlent à la source.","good",1600);
+        else toast(T.tip,"bad",2400);
+      };
+      row.appendChild(el);
+    });
+  },
+  renderHint(){
+    const s=this.state;if(!s)return;
+    const h=$("hint");
+    document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));
+    if(s.tut<0){h.textContent="";return;}
+    if(s.hand){h.textContent="👆 Touchez le client pour le servir !";document.querySelectorAll(".cust:not(.empty)").forEach(e=>e.classList.add("spot"));}
+    else if(s.cauldron.length>=2){h.textContent="🥄 Touchez PRÉPARER";$("btnBrew").classList.add("spot");}
+    else if(s.cauldron.length===1){h.textContent="👆 Encore un ingrédient dans le chaudron";$("shelf").classList.add("spot");}
+    else {h.textContent="👆 Touchez 2 ingrédients du garde-manger";$("shelf").classList.add("spot");}
+  },
+
+  /* ─── diagnostic ─── */
+  logLoss(cause,gold){
+    const s=this.state;if(!s)return;
+    s.losses[cause]=(s.losses[cause]||0)+1;
+    if(gold)s.wasted+=gold;
+    this.renderDiag(cause);
+  },
+  renderDiag(pop){
+    const s=this.state,box=$("diag");
+    const keys=Object.keys(s.losses);
+    if(!keys.length){box.innerHTML="";return;}
+    box.innerHTML=`<span class="dlbl">PERTES&nbsp;:</span>`+
+      keys.map(k=>`<span class="dchip ${k===pop?"pop":""}" id="dc-${k}">${LOSS[k].ic} ${LOSS[k].s} ×${s.losses[k]}</span>`).join("");
+  },
+
+  /* ─── boucle ─── */
+  tick(){
+    const s=this.state; if(!s||s.paused) return;
+    const d=s.day;
+    s.pantry.forEach((slot,i)=>{
+      if(!slot.ing) return;
+      const ing=slot.ing;
+      const before=freshState(ing.fresh);
+      const dec=s.effects.has("rot")? ing.decay*0.25 : ing.decay;
+      ing.fresh=Math.max(0,ing.fresh-dec*0.1);
+      if(before!==freshState(ing.fresh)) this.updateSlot(i); else this.updateFbar(i);
+    });
+    s.customers.forEach((c,slot)=>{
+      if(!c||c.done) return;
+      c.patience-=0.1;
+      this.updateCust(slot);
+      if(c.patience<=0){ this.logLoss("timeout"); this.resolveCust(slot,false,"💢","Client parti"); }
+    });
+    if(s.spawned<d.customers){
+      s.spawnT-=0.1;
+      if(s.spawnT<=0){
+        const free=s.customers.findIndex(c=>!c);
+        if(free>=0){ this.spawnCust(free); s.spawnT=d.spawnGap; }
+        else s.spawnT=1.5;
+      }
+    }
+    /* réappro : une charrette part dès que 2 bocaux sont vides, et remplit tout ce qui manque */
+    const empties=s.pantry.filter(x=>!x.ing).length;
+    if(empties>=2){
+      s.cartT+=0.1;
+      if(s.cartT>=2.2){ s.cartT=0; this.delivery(); }
+    }else s.cartT=0;
+    if(s.ticketQueue.length){
+      s.ticketT-=0.1;
+      if(s.ticketT<=0){ this.openTicket(s.ticketQueue.shift()); s.ticketT=24; }
+    }
+    if(s.resolved>=d.customers){ clearInterval(this._tick); setTimeout(()=>this.dayEnd(),750); }
+  },
+
+  /* ─── clients ─── */
+  spawnCust(slot){
+    const s=this.state,d=s.day;
+    s.spawned++;
+    const face=rnd(FACES)[0];
+    let target,orderHtml,vague=false;
+    if(d.vague && !this.upgrades.codex){
+      const v=rnd(VAGUE); target=rnd(v.pool);
+      orderHtml=`« ${v.t} »`; vague=v.pool.length>1; if(vague)s.vagueCount++;
+    }else{
+      target=rnd(PKEYS);
+      const P=POTIONS[target];
+      orderHtml=`${P.e} <b>${P.short}</b><span class="rec">${P.recipe.map(k=>ING[k].e).join("+")}</span>`;
+    }
+    s.customers[slot]={face,target,orderHtml,vague,patience:d.patience,max:d.patience,done:false};
+    const el=$("customers").children[slot];
+    el.className="cust";el.style.transform="scale(.4)";
+    el.innerHTML=`<div class="face">${face}</div><div class="order">${orderHtml}</div><div class="hearts"></div><div class="react"></div>`;
+    el.onclick=()=>this.serve(slot);
+    requestAnimationFrame(()=>el.style.transform="scale(1)");
+    this.updateCust(slot);
+    $("hudLeft").textContent=`👥 ${d.customers-s.resolved}`;
+    this.renderHint();
+  },
+  updateCust(slot){
+    const c=this.state.customers[slot]; if(!c) return;
+    const el=$("customers").children[slot];
+    const ratio=c.patience/c.max;
+    const n=Math.max(0,Math.ceil(ratio*3));
+    el.querySelector(".hearts").textContent="❤️".repeat(n)+"🖤".repeat(3-n);
+    el.classList.toggle("urgent",ratio<.33&&!c.done);
+    el.classList.toggle("servable",!!this.state.hand&&!c.done);
+  },
+  resolveCust(slot,ok,emoji,label){
+    const s=this.state,c=s.customers[slot]; if(!c||c.done) return;
+    c.done=true;
+    const el=$("customers").children[slot];
+    const r=el.querySelector(".react");
+    if(r){r.innerHTML=`<div class="rem">${emoji}</div>${label?`<div class="rc">${label}</div>`:""}`;
+      r.className="react show"+(ok?" win":"");}
+    if(ok)s.served++; else {s.lost++;sfx.bad();}
+    setTimeout(()=>{
+      s.customers[slot]=null;s.resolved++;
+      el.className="cust empty";el.innerHTML="";el.onclick=null;
+      $("hudLeft").textContent=`👥 ${Math.max(0,s.day.customers-s.resolved)}`;
+    },900);
+  },
+
+  /* ─── placard : 6 bocaux fixes, un par ingrédient ─── */
+  buildPantry(){
+    const s=this.state;
+    s.pantry=KINDS.map(k=>({kind:k, ing:makeIngredient(k,s.pollutionNow(),s.day.decay), wait:0}));
+    const shelf=$("shelf");shelf.innerHTML="";
+    s.pantry.forEach((slot,i)=>{
+      const card=document.createElement("div");
+      card.id="slot"+i;
+      card.onclick=e=>{ if(e.target.classList.contains("x"))this.trashSlot(i); else this.toCauldron(i); };
+      shelf.appendChild(card);
+    });
+    this.renderPantry();
+  },
+  renderPantry(){ this.state.pantry.forEach((_,i)=>this.updateSlot(i)); },
+  updateSlot(i){
+    const s=this.state,slot=s.pantry[i],card=$("slot"+i);
+    if(!card)return;
+    if(!slot.ing){
+      card.className="ing empty";
+      card.innerHTML=`<div class="em">${ING[slot.kind].e}</div><div class="wait">réappro…</div>`;
+      return;
+    }
+    const ing=slot.ing, st=freshState(ing.fresh);
+    /* l'étiquette mensongère n'est repérable QUE si l'on contrôle la qualité */
+    const mism=this.upgrades.inspect && ing.labeled && ing.tagKind!==ing.kind;
+    card.className="ing "+st+(mism?" mismatch":"")+(ing.labeled?"":" unlabeled");
+    const em=ing.labeled?ING[ing.tagKind].e:"🎒";
+    const tag=ing.labeled?ING[ing.tagKind].n:"???";
+    card.innerHTML=`<div class="warn">⚠️</div><div class="flies">🪰</div><div class="em">${em}</div>
+      <div class="tag">${tag}</div><div class="fbar"><i style="width:${ing.fresh}%"></i></div><div class="x">✕</div>`;
+  },
+  updateFbar(i){
+    const slot=this.state.pantry[i],card=$("slot"+i);
+    if(!card||!slot.ing)return;
+    const b=card.querySelector(".fbar i"); if(b)b.style.width=slot.ing.fresh+"%";
+  },
+  emptySlot(i){
+    const s=this.state,slot=s.pantry[i];
+    slot.ing=null; slot.wait=0;
+    this.updateSlot(i);
+  },
+  trashSlot(i){
+    const s=this.state;
+    if(!s.pantry[i].ing)return;
+    this.emptySlot(i);sfx.pick();
+  },
+
+  /* ─── chaudron ─── */
+  toCauldron(i){
+    const s=this.state,slot=s.pantry[i];
+    if(!slot||!slot.ing)return;
+    if(s.cauldron.length>=2){toast("Le chaudron est plein !","bad",900);return;}
+    s.cauldron.push(slot.ing);
+    this.emptySlot(i);
+    sfx.pick();this.renderCauldron();this.renderHint();
+  },
+  renderCauldron(){
+    const s=this.state;
+    document.querySelectorAll(".cslot").forEach((el,i)=>{
+      const ing=s.cauldron[i];
+      el.className="cslot"+(ing?" filled":"");
+      el.textContent=ing?(ing.labeled?ING[ing.tagKind].e:"🎒"):"";
+      el.onclick=ing?()=>{
+        s.cauldron.splice(i,1);
+        const back=s.pantry.findIndex(p=>p.kind===ing.tagKind&&!p.ing);
+        if(back>=0){s.pantry[back].ing=ing;this.updateSlot(back);}
+        this.renderCauldron();this.renderHint();
+      }:null;
+    });
+  },
+  brew(){
+    const s=this.state; if(!s) return;
+    if(s.hand){toast("Servez d'abord la potion en main !","bad",1000);return;}
+    if(s.cauldron.length<2){toast("Il faut 2 ingrédients !","bad",900);return;}
+    const items=s.cauldron.splice(0,2);
+    this.renderCauldron();
+    $("cauldronEmoji").classList.remove("bubble");void $("cauldronEmoji").offsetWidth;$("cauldronEmoji").classList.add("bubble");
+    if(items.some(x=>x.labeled&&x.tagKind!==x.kind)){
+      boomFx();this.addGold(-5,true);
+      this.logLoss("mismatch",5);
+      floaty("⚠️ ÉTIQUETTE FAUSSE","#ff9aa0",22,42);
+      toast("💥 L'étiquette mentait ! Explosion.<br/><small>Étiquette ≠ contenu = incohérence.</small>","bad",1900);
+      this.renderHint();return;
+    }
+    sfx.brew();
+    if(items.some(x=>freshState(x.fresh)==="rot")){
+      s.hand={type:"ratee",n:"Bouillie infecte",e:"🤢",glow:"#6b7a2c",taint:"rot"};
+    }else{
+      const taint=items.some(x=>!x.labeled)?"unlabeled":null;
+      const contents=items.map(x=>x.labeled?x.kind:rnd(KINDS)).sort();
+      const match=PKEYS.find(p=>{const r=[...POTIONS[p].recipe].sort();return r[0]===contents[0]&&r[1]===contents[1];});
+      s.hand=match?{type:match,...POTIONS[match],taint}:{type:"douteuse",n:"Mixture douteuse",e:"❓",glow:"#8a80a5",taint};
+    }
+    this.renderHand();this.renderHint();
+    s.customers.forEach((c,i)=>this.updateCust(i));
+  },
+  renderHand(){
+    const h=$("hand"),p=this.state?this.state.hand:null;
+    if(p){h.className="has";h.style.setProperty("--pglow",p.glow);
+      h.innerHTML=`<div class="pot">${p.e}</div><div class="pn">${p.n}</div>`;
+      $("btnTrashHand").style.display="";}
+    else{h.className="";h.innerHTML="";$("btnTrashHand").style.display="none";}
+  },
+  trashHand(){
+    const s=this.state; if(!s||!s.hand)return;
+    s.hand=null;this.renderHand();sfx.pick();
+    s.customers.forEach((c,i)=>this.updateCust(i));
+    this.renderHint();
+  },
+  serve(slot){
+    const s=this.state,c=s.customers[slot];
+    if(!c||c.done)return;
+    if(!s.hand){toast("Préparez d'abord une potion !","bad",900);return;}
+    const p=s.hand;s.hand=null;this.renderHand();
+    let cause=null;
+    if(p.type==="ratee") cause="rot";
+    else if(p.type==="douteuse") cause=p.taint||"wrong";
+    else if(p.type!==c.target) cause = p.taint==="unlabeled" ? "unlabeled" : (c.vague?"vague":"wrong");
+
+    if(!cause){
+      const tip=c.patience/c.max>.55?5:0;
+      const g=15+tip;
+      this.addGold(g);s.earned+=g;this.renderGoal();
+      floaty("+"+g+" 🪙","#f2b418",22+slot*27,17);
+      sfx.good();
+      this.resolveCust(slot,true,"😍",null);
+      if(s.tut>=0){s.tut=-1;}
+    }else{
+      const L=LOSS[cause];
+      const pen=cause==="rot"?5:0;
+      if(pen){this.addGold(-pen,true);}
+      this.logLoss(cause,pen+15);
+      floaty(`${L.ic} ${L.n.toUpperCase()}`,"#ff9aa0",8+slot*27,17);
+      this.resolveCust(slot,false,cause==="rot"?"🤮":(cause==="vague"||cause==="wrong"?"😡":"🤨"),L.n);
+      toast(`${L.ic} <b>${L.n}</b><br/><small style="font-weight:700">${L.why}</small>`,"bad",2200);
+    }
+    s.customers.forEach((x,i)=>this.updateCust(i));
+    this.renderHint();
+  },
+
+  /* ─── la charrette du fournisseur ─── */
+  delivery(){
+    const s=this.state;
+    const pol=s.pollutionNow();
+    const cart=[];
+    s.pantry.forEach((slot,i)=>{ if(!slot.ing) cart.push({i, ing:makeIngredient(slot.kind,pol,s.day.decay), acc:true}); });
+    if(!cart.length) return;
+
+    if(this.upgrades.inspect){
+      s.paused=true;s._cart=cart;
+      const list=$("insList");list.innerHTML="";
+      cart.forEach(row=>{
+        const ing=row.ing,st=freshState(ing.fresh);
+        const truth=ing.labeled&&ing.tagKind!==ing.kind;
+        const em=ing.labeled?ING[ing.tagKind].e:"🎒";
+        const tag=ing.labeled?ING[ing.tagKind].n:"???";
+        const flags=[];
+        if(st!=="fresh")flags.push(st==="rot"?"🪰 pourri":"🥀 flétri");
+        if(!ing.labeled)flags.push("🏷️ sans étiquette");
+        if(truth)flags.push(`⚠️ contient en réalité : ${ING[ing.kind].n}`);
+        const div=document.createElement("div");
+        div.className="insrow acc";
+        div.innerHTML=`<div class="em" style="${st==="rot"?"filter:sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.65)":st==="wilt"?"filter:grayscale(.6)":""}">${em}${st==="rot"?'<span class="fl">🪰</span>':""}</div>
+          <div class="nm"><b>Étiquette : ${tag}</b><span>${flags.length?flags.join(" · "):"✅ conforme"}</span></div>
+          <div class="tg"><button class="insbtn ok">✓</button><button class="insbtn no">✗</button></div>`;
+        div.querySelector(".ok").onclick=()=>{row.acc=true;div.className="insrow acc";sfx.pick();};
+        div.querySelector(".no").onclick=()=>{row.acc=false;div.className="insrow ref";sfx.pick();};
+        list.appendChild(div);
+      });
+      $("m-inspect").classList.add("open");
+    }else{
+      cart.forEach(r=>{ s.pantry[r.i].ing=r.ing; this.updateSlot(r.i); });
+      floaty("📦 réappro","#f2b418",36,30);
+      this.renderHint();
+    }
+  },
+  closeInspection(){
+    const s=this.state;
+    $("m-inspect").classList.remove("open");
+    let acc=0,ref=0;
+    (s._cart||[]).forEach(r=>{
+      if(r.acc){ s.pantry[r.i].ing=r.ing; acc++; } else ref++;
+      this.updateSlot(r.i);
+    });
+    s._cart=null;s.paused=false;
+    if(ref)floaty(`↩️ ${ref} refusé${ref>1?"s":""}`,"#ff9aa0",30,30);
+    if(acc)floaty(`📦 +${acc}`,"#7ff0b0",64,30);
+    this.renderHint();
+  },
+
+  /* ─── codex ─── */
+  openCodex(){
+    const list=$("codexList");list.innerHTML="";
+    PKEYS.forEach(k=>{const P=POTIONS[k];
+      list.insertAdjacentHTML("beforeend",`<div class="recrow"><div class="pi">${P.e}</div><b>${P.n}</b>
+        <div class="formula">${P.recipe.map(x=>ING[x].e).join(" + ")}</div></div>`);});
+    if(this.state)this.state.paused=true;
+    $("m-codex").classList.add("open");
+  },
+  closeCodex(){$("m-codex").classList.remove("open");if(this.state)this.state.paused=false;},
+
+  /* ─── tickets ─── */
+  openTicket(T){
+    const s=this.state;s.paused=true;
+    $("ticketDesc").innerHTML=T.desc;
+    $("ticketFb").textContent="";
+    const box=$("ticketRoles");box.innerHTML="";
+    ROLES.forEach(r=>{
+      const el=document.createElement("div");
+      el.className="rolecard";
+      el.innerHTML=`<div class="ric">${r.ic}</div><b>${r.name}</b><span>${r.desc}</span>`;
+      el.onclick=()=>{
+        if(r.id===T.answer){
+          sfx.good();const b=T.bonus||15;this.addGold(b);s.earned+=b;this.renderGoal();
+          if(T.effect){
+            s.effects.add(T.effect);
+            /* le correctif s'applique aussi au stock déjà en rayon */
+            s.pantry.forEach((slot,i)=>{
+              const x=slot.ing; if(!x) return;
+              if(T.effect==="unlabeled"&&!x.labeled){x.labeled=true;x.kind=x.tagKind;}
+              if(T.effect==="mismatch"&&x.kind!==x.tagKind){x.kind=x.tagKind;}
+              this.updateSlot(i);
+            });
+          }
+          $("m-ticket").classList.remove("open");s.paused=false;
+          toast(T.ok,"good",3000);
+        }else{
+          sfx.bad();el.classList.add("wrong");
+          $("ticketFb").innerHTML=T.wrong[r.id];
+          setTimeout(()=>el.classList.remove("wrong"),550);
+        }
+      };
+      box.appendChild(el);
+    });
+    $("m-ticket").classList.add("open");
+  },
+
+  /* ─── fin de journée ─── */
+  dayEnd(){
+    const s=this.state,d=s.day;
+    const stars=starsFor(s.earned,d.goal);
+    const prev=this.runs[d.id];
+    const run={served:s.served,lost:s.lost,gold:s.earned,stars,losses:{...s.losses},wasted:s.wasted};
+    if(!prev) this.runs[d.id]=run;
+    this.results[d.id]={stars:Math.max(stars,(this.results[d.id]||{}).stars||0)};
+    if(d.id>=this.maxDay&&this.maxDay<DAYS.length)this.maxDay=d.id+1;
+    stars?sfx.fanfare():sfx.bad();
+
+    /* graphe des causes */
+    const entries=Object.entries(s.losses).sort((a,b)=>b[1]-a[1]);
+    const maxN=entries.length?entries[0][1]:1;
+    const chart=entries.length?`
+      <div class="sect"><h4>Pourquoi vous avez perdu</h4>
+        <div class="lchart">${entries.map(([k,n])=>`
+          <div class="lrow">
+            <div class="lh"><span>${LOSS[k].ic}</span><span>${LOSS[k].n}</span><span class="lc">×${n}</span></div>
+            <div class="lbar"><i data-w="${Math.round(n/maxN*100)}"></i></div>
+            <div class="lw">${LOSS[k].why}</div>
+          </div>`).join("")}</div></div>`:"";
+
+    /* verdict */
+    let verdict="";
+    if(d.id===1&&!s.replay&&s.vagueCount){
+      verdict=`<div class="verdict">😤 Ce n'était pas vous.<br/><b>${s.vagueCount} commande${s.vagueCount>1?"s":""} sur ${d.customers} étaient impossibles à deviner</b> — et ${s.wasted} 🪙 sont partis à la poubelle.</div>`;
+    }else if(stars===0){
+      verdict=`<div class="verdict">Objectif manqué de ${d.goal-s.earned} 🪙 — dont <b>${s.wasted} 🪙 gaspillés</b> par la mauvaise qualité des ingrédients.</div>`;
+    }else if(s.wasted){
+      verdict=`<div class="verdict">Objectif atteint 🎉 mais <b>${s.wasted} 🪙 sont partis à la poubelle</b>. Combien de plus sans ce gaspillage ?</div>`;
+    }else{
+      verdict=`<div class="verdict win">✨ Zéro gaspillage. C'est ça, une réserve gouvernée.</div>`;
+    }
+
+    /* comparaison si rejeu */
+    let cmp="";
+    if(prev&&s.replay){
+      const mx=Math.max(prev.served,s.served,1);
+      cmp=`<div class="sect"><h4>Même journée, mêmes clients</h4><div class="cmp">
+        <div class="cmprow"><div class="cl">Sans Codex</div><div class="cb"><i data-w="${Math.round(prev.served/mx*100)}"></i></div><div class="cv">${prev.served}</div></div>
+        <div class="cmprow after"><div class="cl">Avec Codex</div><div class="cb"><i data-w="${Math.round(s.served/mx*100)}"></i></div><div class="cv">${s.served}</div></div>
+        <p style="font-size:12px;font-weight:800;text-align:center;margin-top:9px;color:var(--gold)">
+        ${s.served>prev.served?`+${s.served-prev.served} clients servis, et ${prev.gold} 🪙 → ${s.gold} 🪙.<br/>Même talent. Mêmes clients. <b>Une définition écrite.</b>`:"Les définitions changent la donne — retentez pour le voir !"}</p>
+      </div></div>`;
+    }
+
+    /* boutique + contrefactuel */
+    let shopHtml="";
+    if(d.shop&&!this.upgrades[d.shop.key]){
+      const sh=d.shop;
+      const saved=entries.filter(([k])=>LOSS[k].fix===sh.key).reduce((a,[,n])=>a+n,0);
+      shopHtml=`
+        <p style="text-align:center;margin-top:15px;font-size:11px;font-weight:800;color:var(--parch-dim);letter-spacing:.06em">— 🛒 BOUTIQUE DE LA GUILDE —</p>
+        <div class="shopcard">
+          <div class="si">${sh.ic}</div>
+          <div style="flex:1"><b>${sh.name}</b><p>${sh.desc}</p>
+          ${saved?`<div class="saves">✨ aurait évité ${saved} perte${saved>1?"s":""} aujourd'hui</div>`:""}
+          <p style="font-family:'Space Grotesk',monospace;font-weight:700;color:var(--gold-deep);margin-top:4px">Prix : ${sh.price} 🪙${this.gold<sh.price?" (la guilde avance la différence)":""}</p></div>
+        </div>
+        <button class="btn big gold" style="margin-top:11px" onclick="G.buy('${sh.key}',${sh.price},${s.di},${!!d.replay})">ACHETER ${sh.ic}</button>`;
+    }else{
+      shopHtml=`<button class="btn big gold" style="margin-top:15px" onclick="G.startDay(${s.di+1})">JOUR SUIVANT →</button>`;
+    }
+
+    $("endBox").innerHTML=`
+      <div class="hero" style="padding-top:4px">
+        <div class="logo" style="font-size:54px">${stars===3?"🏆":stars?"🌟":"💀"}</div>
+        <h2 style="font-size:21px">Jour ${d.id}${s.replay?" — la revanche":""}</h2>
+        <div class="starline">${[0,1,2].map(i=>`<i style="animation-delay:${.15+i*.18}s">${i<stars?"⭐":"·"}</i>`).join("")}</div>
+        <div class="goalline">${s.earned} / ${d.goal} 🪙</div>
+      </div>
+      <div class="scores">
+        <div class="sc g"><div class="n">${s.served}</div><div class="l">servis</div></div>
+        <div class="sc b"><div class="n">${s.lost}</div><div class="l">perdus</div></div>
+        <div class="sc o"><div class="n">${s.wasted}</div><div class="l">🪙 gâchés</div></div>
+      </div>
+      ${cmp}${chart}${verdict}
+      <div class="lessonline">${d.lesson}</div>
+      ${shopHtml}
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.startDay(${s.di})">↻ Rejouer ce jour</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">🏠 Menu</button>`;
+    this.state=null;
+    show("s-end");
+    for(let i=0;i<stars;i++) setTimeout(()=>sfx.star(),200+i*180);
+    requestAnimationFrame(()=>setTimeout(()=>{
+      document.querySelectorAll("#endBox .lbar i,#endBox .cb i").forEach(el=>{el.style.width=el.dataset.w+"%";});
+    },120));
+  },
+
+  buy(key,price,di,offerReplay){
+    this.upgrades[key]=true;
+    this.addGold(-price,true);sfx.coin();
+    if(offerReplay&&key==="codex"){
+      $("endBox").innerHTML=`
+        <div class="hero" style="padding-top:34px"><div class="logo">📖</div>
+          <h2 style="font-size:25px">Le Codex est à vous</h2>
+          <p class="tag" style="font-size:15px">Chaque potion a désormais <b>une définition écrite</b>.<br/>Envie de voir la différence <b>sur la même journée</b> ?</p></div>
+        <button class="btn big gold" style="margin-top:18px" onclick="G.startDay(0,true)">🔁 REVIVRE LE JOUR 1 AVEC LE CODEX</button>
+        <p style="text-align:center;font-size:11px;color:var(--parch-dim);font-weight:700;margin-top:8px">(recommandé — c'est là que tout se joue)</p>
+        <button class="btn big ghost" style="margin-top:12px" onclick="G.startDay(${di+1})">Passer au jour 2 →</button>`;
+      return;
+    }
+    this.startDay(di+1);
+  },
+
+  /* ─── golem ─── */
+  golemShow(){
+    $("chipDay").textContent="J6";
+    show("s-golem");
+    const T=$("golemTitle"),body=$("golemBody"),shelfEl=$("golemShelf"),out=$("golemOut"),
+          stamp=$("golemStamp"),cta=$("golemCta"),sat=$("satBar");
+    body.className="";out.innerHTML="";stamp.className="";stamp.innerHTML="";
+    sat.style.width="50%";sat.style.background="var(--emerald)";
+    cta.style.display="";cta.textContent="⚡ ACTIVER LE GOLEM";
+    T.innerHTML="Le Golem apprend de vos étagères et brasse <b>tout seul</b>.<br/>Premier test : sur <b style='color:var(--red)'>l'ancienne réserve</b> (avant gouvernance)…";
+    shelfEl.innerHTML=["🎒","🐉","🍄","🌸","💧","🌿"].map(e=>`<div class="gi dirty">${e}</div>`).join("");
+    let sv=50;
+    const step=(fn,ms)=>new Promise(r=>setTimeout(()=>{fn();r();},ms));
+    cta.onclick=async()=>{
+      cta.style.display="none";
+      T.innerHTML="🤖 Le Golem brasse à pleine vitesse…";
+      for(const f of ["🤢","💥","❓","🤢","💥"]){
+        await step(()=>{
+          out.insertAdjacentHTML("beforeend",`<div class="gpot bad">${f}</div>`);
+          sv=Math.max(4,sv-9);sat.style.width=sv+"%";sat.style.background="var(--red)";
+          if(f==="💥"){$("s-golem").classList.add("shake");setTimeout(()=>$("s-golem").classList.remove("shake"),450);sfx.boom();}
+          else sfx.bad();
+        },1050);
+      }
+      await step(()=>{
+        body.className="sick";
+        T.innerHTML="Le Golem n'a <b>rien jugé</b>. Il a <b>tout reproduit</b> — plus vite que vous.";
+        stamp.className="bad show";stamp.innerHTML="DONNÉES POURRIES<br/>→ POTIONS POURRIES";
+        sfx.bad();
+      },700);
+      await step(()=>{
+        cta.style.display="";cta.textContent="✨ BRANCHER SUR LA RÉSERVE CERTIFIÉE";
+        cta.onclick=()=>this.golemClean();
+      },1300);
+    };
+  },
+  golemClean(){
+    const T=$("golemTitle"),body=$("golemBody"),shelfEl=$("golemShelf"),out=$("golemOut"),
+          stamp=$("golemStamp"),cta=$("golemCta"),sat=$("satBar");
+    cta.style.display="none";out.innerHTML="";stamp.className="";body.className="";
+    shelfEl.innerHTML=["🌸","💧","🐉","🍄","⭐","🌿"].map(e=>`<div class="gi clean">${e}</div>`).join("");
+    T.innerHTML="Même golem. Mêmes recettes. Seules <b style='color:var(--emerald)'>les données</b> ont changé…";
+    let sv=15;sat.style.width=sv+"%";
+    const goods=["❤️","💪","👻","❤️","💪"];let i=0;
+    const iv=setInterval(()=>{
+      if(i>=goods.length){
+        clearInterval(iv);
+        stamp.className="good show";stamp.innerHTML="DONNÉES SAINES<br/>→ IA FIABLE";
+        sfx.fanfare();confetti();
+        setTimeout(()=>{cta.style.display="";cta.textContent="🏁 VOIR LE BILAN";cta.onclick=()=>this.final();},1200);
+        return;
+      }
+      out.insertAdjacentHTML("beforeend",`<div class="gpot good">${goods[i]}</div>`);
+      sv=Math.min(100,sv+17);sat.style.width=sv+"%";sat.style.background="var(--emerald)";
+      sfx.good();this.addGold(15);i++;
+    },880);
+  },
+
+  /* ─── bilan ─── */
+  final(){
+    this.results[6]={stars:3};this.maxDay=6;
+    $("chipDay").textContent="🏆";
+    $("finalBox").innerHTML=`
+      <div class="hero" style="padding-top:6px">
+        <div class="logo">🏆</div>
+        <h2 style="font-size:23px">Échoppe légendaire !</h2>
+        <p class="tag">Trésor final : <b style="color:var(--gold)">${this.gold} 🪙</b></p>
+      </div>
+      <div class="shitin">
+        <div class="l1">« SHIT IN, SHIT OUT »</div>
+        <div class="l2">Votre IA ne sera jamais meilleure que vos données.<br/>Le Golem ne juge pas — il reproduit, <b>à grande échelle</b>.</div>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><div class="pi">📖</div><b>Définitions</b><span>Codex = glossaire métier : un mot, un sens</span></div>
+        <div class="pillar"><div class="pi">🔍</div><b>Qualité</b><span>complétude · fraîcheur · cohérence, contrôlées à l'entrée</span></div>
+        <div class="pillar"><div class="pi">🏰</div><b>Rôles</b><span>signaler → définir → implémenter → décider → arbitrer</span></div>
+        <div class="pillar"><div class="pi">🤖</div><b>IA</b><span>elle amplifie vos données — bonnes ou mauvaises</span></div>
+      </div>
+      <div class="card">
+        <h3>❓ Et chez vous ?</h3>
+        <p style="font-size:13.5px">1. Quels sont vos ingrédients pourris — et qui les voit passer ?<br/><br/>
+        2. Où est votre Codex, et qui le tient à jour ?<br/><br/>
+        3. À qui confierez-vous vos étagères… le jour où vous branchez l'IA ?</p>
+      </div>
+      <button class="btn big gold" style="margin-top:13px" onclick="G.replay()">↻ REJOUER</button>
+      <button class="btn big ghost" style="margin-top:10px" onclick="G.home()">🏠 Menu</button>`;
+    show("s-final");
+  },
+  replay(){
+    this.gold=0;$("gold").textContent=0;
+    this.upgrades={codex:false,inspect:false,guild:false,golem:false};
+    this.results={};this.runs={};this.maxDay=1;
+    this.home();
+  },
+};
+
+G.home();
+</script>
+</body>
+</html>
